@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -21,6 +21,10 @@ DEFAULT_TMDB_MAX = int(os.getenv("TMDB_MAX_CONSULTAS", "80"))
 DEFAULT_CHUNK_SIZE = 1500
 
 SERIES_RE = re.compile(r"^(.*?)\s*[.\-_\s]*[Ss](\d{1,2})\s*[Ee](\d{1,3})\b", re.IGNORECASE)
+SERIES_EXT_RE = re.compile(
+    r"(\b[Ss]\d{1,2}\s*[Ee]\d{1,3}\b|\b\d{1,2}x\d{2,3}\b|\btemporada\s*\d+|\bep(?:is[oó]dio)?\.?\s*\d+)",
+    re.IGNORECASE,
+)
 YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
 ATTR_RE = re.compile(r'([\w-]+)=(?:"([^"]*)"|\'([^\']*)\'|([^\s,]+))')
 QUALITY_NOISE_RE = re.compile(
@@ -240,7 +244,7 @@ def _parse_xmltv_time(raw: str) -> float | None:
         sign = 1 if m.group(2)[0] == "+" else -1
         hours = int(m.group(2)[1:3])
         mins = int(m.group(2)[3:5])
-        tz = timezone(sign * (dt.tzinfo or timezone.utc).utcoffset(dt) if False else __import__("datetime").timedelta(hours=sign * hours, minutes=sign * mins))
+        tz = timezone(timedelta(hours=sign * hours, minutes=sign * mins))
     return dt.replace(tzinfo=tz).timestamp()
 
 
@@ -290,22 +294,37 @@ def classify_strict(item: dict) -> str:
     u = (item.get("url") or "").lower()
     t = item.get("raw_title", "")
 
-    if "/series/" in u or SERIES_RE.search(t):
+    if "/series/" in u:
         return "serie"
     if "/movie/" in u or "/movies/" in u:
         return "filme"
     if "/live/" in u:
         return "canal"
 
-    has_serie = any(k in g for k in ("serie", "series", "novela", "dorama", "anime", "temporada"))
-    has_filme = any(k in g for k in ("filme", "filmes", "vod", "cinema", "lancamento"))
-    has_canal = any(k in g for k in ("canal", "canais", "ao vivo", "tv aberta", "noticias", "esportes", "infantil"))
+    if SERIES_RE.search(t) or SERIES_EXT_RE.search(t):
+        return "serie"
+
+    has_serie = any(k in g for k in ("serie", "series", "novela", "dorama", "anime", "temporada", "minisserie", "sitcom"))
+    has_filme = any(k in g for k in ("filme", "filmes", "vod", "cinema", "lancamento", "colecao", "coletanea", "saga", "4k", "dublado", "legendado"))
+    has_canal = any(
+        k in g
+        for k in (
+            "canal", "canais", "ao vivo", "tv aberta", "noticias", "esportes",
+            "infantil", "documentario", "variedades", "musica", "religioso",
+            "aberto", "fechado", "premiere", "telecine", "hbo", "combate",
+        )
+    )
 
     if has_serie and not has_filme:
         return "serie"
     if has_filme and not has_serie:
         return "filme"
     if has_canal and not has_filme and not has_serie:
+        return "canal"
+
+    if re.search(r"\.(mp4|mkv|avi|mov)(\?.*)?$", u):
+        return "filme"
+    if re.search(r"\.(m3u8|ts)(\?.*)?$", u):
         return "canal"
 
     return "revisao"
