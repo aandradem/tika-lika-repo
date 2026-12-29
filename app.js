@@ -33,6 +33,8 @@ const state = {
     { id: 'series', nome: 'Séries', icone: '🎞️' }
   ],
   activeTab: 'home',
+  activeCategory: 'ALL',
+  activeSubcategory: 'ALL',
   viewMode: 'carousel',
   searchQuery: '',
   favorites: new Set(),
@@ -122,6 +124,54 @@ function sanitizeUrl(url) {
 const isPlayableMediaUrl = (u) => /^(https?:\/\/|\.{0,2}\/)/i.test(u);
 const isAdultItem = (item, shelfTitle = '') => Boolean(item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || ''} ${shelfTitle}`));
 
+function splitCategoryTree(rawGroup, fallbackTitle, qualidade = '', audio = '') {
+  const cleanGroup = String(rawGroup || '').trim();
+  if (!cleanGroup) return { categoria: fallbackTitle, subcategoria: audio || qualidade || 'Geral' };
+
+  const parts = cleanGroup.split(/\s*(?:\||\/|::|•|—|–)\s*/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) return { categoria: parts[0], subcategoria: parts.slice(1).join(' · ') };
+
+  const dashMatch = cleanGroup.match(/^(.+?)\s+-\s+(.+)$/);
+  if (dashMatch) return { categoria: dashMatch[1].trim(), subcategoria: dashMatch[2].trim() };
+
+  return { categoria: cleanGroup, subcategoria: [audio, qualidade].filter(Boolean).join(' · ') || 'Geral' };
+}
+
+function buildCategoryTree(items) {
+  const tree = new Map();
+  for (const item of items) {
+    const cat = item.categoria || 'Geral';
+    const sub = item.subcategoria || 'Geral';
+    if (!tree.has(cat)) tree.set(cat, { total: 0, subs: new Map() });
+    const node = tree.get(cat);
+    node.total += 1;
+    node.subs.set(sub, (node.subs.get(sub) || 0) + 1);
+  }
+  return [...tree.entries()]
+    .sort((a, b) => b[1].total - a[1].total)
+    .map(([categoria, node]) => ({
+      categoria,
+      total: node.total,
+      subcategorias: [...node.subs.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([subcategoria, total]) => ({ subcategoria, total }))
+    }));
+}
+
+function buildShelvesFromItems(items, fallbackTitle) {
+  const groups = new Map();
+  for (const item of items) {
+    const label = item.subcategoria && item.subcategoria !== 'Geral'
+      ? `${item.categoria} · ${item.subcategoria}`
+      : (item.categoria || item.grupo || fallbackTitle);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(item);
+  }
+  return [...groups.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([titulo, itens]) => ({ titulo, itens }));
+}
+
 function loadUserStorage() {
   try { state.favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]')); } catch { state.favorites = new Set(); }
   try { state.recentIds = JSON.parse(localStorage.getItem(STORAGE_RECENT_KEY) || '[]'); } catch { state.recentIds = []; }
@@ -194,15 +244,21 @@ function normalizeItems(rawItems, defaultType) {
     .map((item, idx) => {
       const temporadas = normalizeSeasons(item);
       const tipo = item.tipo || (temporadas.length ? 'serie' : defaultType);
+      const qualidade = item.qualidade || '';
+      const audio = item.audio || '';
+      const grupo = item.grupo || '';
+      const tree = splitCategoryTree(grupo, COPY_BY_TAB[defaultType === 'filme' ? 'filmes' : defaultType === 'serie' ? 'series' : 'canais']?.titulo || 'Geral', qualidade, audio);
       return {
         id: item.id || `${defaultType}-${idx}`,
         tvg_id: item.tvg_id || '',
         tipo,
         restrito: Boolean(item.restrito || tipo === 'restrito'),
         nome: item.nome || item.titulo || 'Sem título',
-        grupo: item.grupo || '',
-        qualidade: item.qualidade || '',
-        audio: item.audio || '',
+        grupo,
+        categoria: item.categoria || tree.categoria,
+        subcategoria: item.subcategoria || tree.subcategoria,
+        qualidade,
+        audio,
         logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
         banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
         sinopse: item.sinopse || item.descricao || '',
@@ -219,7 +275,7 @@ function normalizeShelves(rawShelves, defaultType, fallbackTitle) {
   if (!Array.isArray(rawShelves) || !rawShelves.length) return [];
   if (!Array.isArray(rawShelves[0]?.itens)) {
     const items = normalizeItems(rawShelves, defaultType);
-    return items.length ? [{ titulo: fallbackTitle, itens: items }] : [];
+    return items.length ? buildShelvesFromItems(items, fallbackTitle) : [];
   }
   return rawShelves
     .map((shelf, sIdx) => ({
@@ -237,11 +293,7 @@ async function fetchJson(url) {
 
 async function loadEpgIfNeeded() {
   if (state.epgMap !== null) return state.epgMap;
-  try {
-    state.epgMap = await fetchJson('./data/epg.json');
-  } catch {
-    state.epgMap = {};
-  }
+  try { state.epgMap = await fetchJson('./data/epg.json'); } catch { state.epgMap = {}; }
   return state.epgMap;
 }
 
@@ -280,7 +332,7 @@ async function loadTabData(tabId, loadNextPart = false) {
       } catch {
         const raw = await fetchJson(FALLBACK_ENDPOINTS[key]);
         const items = normalizeItems(raw, def);
-        const entry = { id: key, nome: meta.nome, icone: meta.icone, prateleiras: [{ titulo: `Todos os ${meta.nome.toLowerCase()}`, itens }] };
+        const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
         state.loadedTabs.set(key, entry);
         return entry;
       }
@@ -297,7 +349,9 @@ async function loadTabData(tabId, loadNextPart = false) {
       icone: meta.icone,
       totalCatalog: pState.total,
       hasMoreParts: pState.nextIdx < pState.parts.length,
-      prateleiras: [{ titulo: `${meta.nome} (${pState.items.length} carregados)`, itens: pState.items }]
+      items: pState.items,
+      tree: buildCategoryTree(pState.items),
+      prateleiras: buildShelvesFromItems(pState.items, meta.nome)
     };
     state.loadedTabs.set(key, entry);
     return entry;
@@ -306,7 +360,9 @@ async function loadTabData(tabId, loadNextPart = false) {
   if (state.loadedTabs.has(key)) return state.loadedTabs.get(key);
   const data = await fetchJson(TAB_ENDPOINTS[key]);
   const rawShelves = Array.isArray(data.prateleiras) ? data.prateleiras : data;
-  const entry = { id: key, nome: meta.nome, icone: meta.icone, prateleiras: normalizeShelves(rawShelves, def, meta.nome) };
+  const prateleiras = normalizeShelves(rawShelves, def, meta.nome);
+  const items = prateleiras.flatMap((s) => s.itens || []);
+  const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras };
   state.loadedTabs.set(key, entry);
   return entry;
 }
@@ -314,10 +370,8 @@ async function loadTabData(tabId, loadNextPart = false) {
 function getAllItemsFlat() {
   const map = new Map();
   for (const [, entry] of state.loadedTabs.entries()) {
-    for (const shelf of entry.prateleiras || []) {
-      for (const item of shelf.itens || []) {
-        if (!map.has(item.id)) map.set(item.id, item);
-      }
+    for (const item of entry.items || []) {
+      if (!map.has(item.id)) map.set(item.id, item);
     }
   }
   return [...map.values()];
@@ -386,8 +440,8 @@ function renderSidebar() {
 
 function renderHero(entry) {
   if (!els.heroBanner) return;
-  const showHero = state.activeTab === 'home' && !state.searchQuery.trim();
-  const allItems = (entry?.prateleiras || []).flatMap((s) => s.itens || []);
+  const showHero = state.activeTab === 'home' && !state.searchQuery.trim() && state.activeCategory === 'ALL';
+  const allItems = entry?.items || [];
   const featured = allItems.find((i) => i.tipo !== 'canal') || allItems[0];
   if (!showHero || !featured) { els.heroBanner.classList.add('hidden'); state.heroItem = null; return; }
   state.heroItem = featured;
@@ -397,6 +451,61 @@ function renderHero(entry) {
   if (els.heroBackdrop) els.heroBackdrop.style.backgroundImage = featured.banner ? `url("${featured.banner}")` : 'none';
   syncHeroFavButton();
   els.heroBanner.classList.remove('hidden');
+}
+
+function renderCategoryTree(entry) {
+  const tree = entry?.tree || [];
+  if (!tree.length) return null;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'category-tree';
+
+  const topRow = document.createElement('div');
+  topRow.className = 'category-row';
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = `cat-chip ${state.activeCategory === 'ALL' ? 'active' : ''}`;
+  allBtn.textContent = `Todas (${entry.items.length})`;
+  allBtn.addEventListener('click', () => { state.activeCategory = 'ALL'; state.activeSubcategory = 'ALL'; renderContent(); });
+  topRow.appendChild(allBtn);
+
+  for (const node of tree) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `cat-chip ${state.activeCategory === node.categoria ? 'active' : ''}`;
+    btn.textContent = `${node.categoria} (${node.total})`;
+    btn.addEventListener('click', () => { state.activeCategory = node.categoria; state.activeSubcategory = 'ALL'; renderContent(); });
+    topRow.appendChild(btn);
+  }
+  wrap.appendChild(topRow);
+
+  if (state.activeCategory !== 'ALL') {
+    const activeNode = tree.find((n) => n.categoria === state.activeCategory);
+    if (activeNode && activeNode.subcategorias.length > 1) {
+      const subRow = document.createElement('div');
+      subRow.className = 'category-row sub-row';
+
+      const subAllBtn = document.createElement('button');
+      subAllBtn.type = 'button';
+      subAllBtn.className = `cat-chip sub ${state.activeSubcategory === 'ALL' ? 'active' : ''}`;
+      subAllBtn.textContent = `Tudo em ${activeNode.categoria}`;
+      subAllBtn.addEventListener('click', () => { state.activeSubcategory = 'ALL'; renderContent(); });
+      subRow.appendChild(subAllBtn);
+
+      for (const sub of activeNode.subcategorias) {
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = `cat-chip sub ${state.activeSubcategory === sub.subcategoria ? 'active' : ''}`;
+        sBtn.textContent = `${sub.subcategoria} (${sub.total})`;
+        sBtn.addEventListener('click', () => { state.activeSubcategory = sub.subcategoria; renderContent(); });
+        subRow.appendChild(sBtn);
+      }
+      wrap.appendChild(subRow);
+    }
+  }
+
+  return wrap;
 }
 
 function createCard(item) {
@@ -433,7 +542,7 @@ function createCard(item) {
 
 function renderShelf(title, items, shelfKey = title) {
   const section = document.createElement('section');
-  const isExpanded = state.expandedShelves.has(shelfKey) || Boolean(state.searchQuery.trim());
+  const isExpanded = state.expandedShelves.has(shelfKey) || Boolean(state.searchQuery.trim()) || state.activeCategory !== 'ALL';
   const hasMore = items.length > SHELF_PREVIEW_LIMIT;
   const visibleItems = isExpanded ? items : items.slice(0, SHELF_PREVIEW_LIMIT);
 
@@ -472,7 +581,11 @@ function renderContent() {
 
   if (q) {
     els.heroBanner?.classList.add('hidden');
-    const matches = getAllItemsFlat().filter((item) => item.nome.toLowerCase().includes(q) || (item.grupo || '').toLowerCase().includes(q));
+    const matches = getAllItemsFlat().filter((item) =>
+      item.nome.toLowerCase().includes(q)
+      || (item.categoria || '').toLowerCase().includes(q)
+      || (item.subcategoria || '').toLowerCase().includes(q)
+    );
     if (els.sectionTitle) els.sectionTitle.textContent = `Resultados para "${state.searchQuery.trim()}"`;
     if (els.sectionCount) els.sectionCount.textContent = formatCount(matches.length, 'home');
     if (!matches.length) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
@@ -495,14 +608,32 @@ function renderContent() {
   if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
   if (!entry) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
 
+  const treeEl = renderCategoryTree(entry);
+  if (treeEl) els.shelvesContainer.appendChild(treeEl);
+
+  let filteredItems = entry.items || [];
+  if (state.activeCategory !== 'ALL') {
+    filteredItems = filteredItems.filter((i) => i.categoria === state.activeCategory);
+    if (state.activeSubcategory !== 'ALL') {
+      filteredItems = filteredItems.filter((i) => i.subcategoria === state.activeSubcategory);
+    }
+  }
+
+  const shelves = state.activeCategory === 'ALL'
+    ? (entry.prateleiras || [])
+    : buildShelvesFromItems(filteredItems, state.activeCategory);
+
   let totalVisible = 0;
-  for (const shelf of entry.prateleiras || []) {
+  for (const shelf of shelves) {
     if (shelf.itens?.length) {
       totalVisible += shelf.itens.length;
       els.shelvesContainer.appendChild(renderShelf(shelf.titulo, shelf.itens, `${state.activeTab}::${shelf.titulo}`));
     }
   }
-  const totalLabel = entry.totalCatalog ? `${totalVisible} / ${entry.totalCatalog}` : totalVisible;
+
+  if (!totalVisible) els.shelvesContainer.insertAdjacentHTML('beforeend', `<p class="empty-state">${copy.vazio}</p>`);
+
+  const totalLabel = state.activeCategory === 'ALL' && entry.totalCatalog ? `${totalVisible} / ${entry.totalCatalog}` : totalVisible;
   if (els.sectionCount) els.sectionCount.textContent = `${totalLabel} ${COPY_BY_TAB[state.activeTab]?.unidade[1] || 'itens'}`;
   if (entry.hasMoreParts && els.btnLoadMorePart) els.btnLoadMorePart.classList.remove('hidden');
 }
@@ -514,7 +645,7 @@ function openDetail(item) {
   if (els.detailBackdrop) els.detailBackdrop.style.backgroundImage = item.banner ? `url("${item.banner}")` : 'none';
   if (els.detailSynopsis) els.detailSynopsis.textContent = item.sinopse || 'Sinopse indisponível.';
 
-  const badges = [item.ano, item.qualidade, item.audio, item.grupo].filter(Boolean);
+  const badges = [item.ano, item.qualidade, item.audio, item.categoria, item.subcategoria].filter(Boolean);
   if (els.detailBadges) els.detailBadges.innerHTML = badges.map((b) => `<span>${b}</span>`).join('');
 
   const ft = item.ficha_tecnica || {};
@@ -524,9 +655,7 @@ function openDetail(item) {
     ['Gêneros', (ft.generos || []).join(', ') || item.grupo || '—'],
     ['Duração', ft.duracao || '—']
   ];
-  if (els.detailSpecs) {
-    els.detailSpecs.innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  }
+  if (els.detailSpecs) els.detailSpecs.innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
   const seasons = item.temporadas || [];
   if (seasons.length > 0 && els.detailEpisodes) {
@@ -545,14 +674,13 @@ function openDetail(item) {
   els.detailModal?.classList.remove('hidden');
 }
 
-function closeDetail() {
-  els.detailModal?.classList.add('hidden');
-  state.detailItem = null;
-}
+function closeDetail() { els.detailModal?.classList.add('hidden'); state.detailItem = null; }
 
 async function switchTab(tabId, { resetSearch = true } = {}) {
   const key = String(tabId).toLowerCase();
   state.activeTab = key;
+  state.activeCategory = 'ALL';
+  state.activeSubcategory = 'ALL';
   if (resetSearch && state.searchQuery) {
     state.searchQuery = '';
     if (els.searchInput) els.searchInput.value = '';
