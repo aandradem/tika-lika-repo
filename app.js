@@ -7,10 +7,13 @@ const SHELF_PREVIEW_LIMIT = 24;
 const TAB_ENDPOINTS = {
   home: './data/home.json',
   canais: './data/canais.json',
+  filmes: './data/filmes/index.json',
+  series: './data/series/index.json'
+};
+const FALLBACK_ENDPOINTS = {
   filmes: './data/filmes.json',
   series: './data/series.json'
 };
-const FALLBACK_CATALOG_URL = './data/catalogo.json';
 
 const ADULT_TEXT_RE = /(\b(xxx|porn|porno|pornô|hentai|cam4|chaturbate|onlyfans|nsfw)\b|\+18|18\+)/i;
 
@@ -37,10 +40,10 @@ const state = {
   progress: {},
   expandedShelves: new Set(),
   loadedTabs: new Map(),
-  allTabsPreloaded: false,
-  fallbackCatalog: null,
-  fallbackLoaded: false,
+  partitionState: new Map(),
+  epgMap: null,
   heroItem: null,
+  detailItem: null,
   currentItem: null,
   currentSeasons: [],
   currentSeasonIndex: 0,
@@ -68,12 +71,26 @@ const els = {
   sectionCount: document.getElementById('sectionCount'),
   btnViewToggle: document.getElementById('btnViewToggle'),
   shelvesContainer: document.getElementById('shelvesContainer'),
+  btnLoadMorePart: document.getElementById('btnLoadMorePart'),
   searchInput: document.getElementById('searchInput'),
   clearSearch: document.getElementById('clearSearch'),
+  detailModal: document.getElementById('detailModal'),
+  detailBackdrop: document.getElementById('detailBackdrop'),
+  btnCloseDetail: document.getElementById('btnCloseDetail'),
+  detailTitle: document.getElementById('detailTitle'),
+  detailBadges: document.getElementById('detailBadges'),
+  detailSynopsis: document.getElementById('detailSynopsis'),
+  detailSpecs: document.getElementById('detailSpecs'),
+  btnDetailPlay: document.getElementById('btnDetailPlay'),
+  btnDetailFav: document.getElementById('btnDetailFav'),
+  detailEpisodes: document.getElementById('detailEpisodes'),
+  detailSeasonSelect: document.getElementById('detailSeasonSelect'),
+  detailEpisodeSelect: document.getElementById('detailEpisodeSelect'),
   playerModal: document.getElementById('playerModal'),
   btnClosePlayer: document.getElementById('btnClosePlayer'),
   playerTitle: document.getElementById('playerTitle'),
   playerSourceBadge: document.getElementById('playerSourceBadge'),
+  playerEpgInfo: document.getElementById('playerEpgInfo'),
   btnSources: document.getElementById('btnSources'),
   sourcesMenu: document.getElementById('sourcesMenu'),
   btnFavModal: document.getElementById('btnFavModal'),
@@ -103,10 +120,7 @@ function sanitizeUrl(url) {
 }
 
 const isPlayableMediaUrl = (u) => /^(https?:\/\/|\.{0,2}\/)/i.test(u);
-
-function isAdultItem(item, shelfTitle = '') {
-  return Boolean(item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || ''} ${shelfTitle}`));
-}
+const isAdultItem = (item, shelfTitle = '') => Boolean(item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || ''} ${shelfTitle}`));
 
 function loadUserStorage() {
   try { state.favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY) || '[]')); } catch { state.favorites = new Set(); }
@@ -122,9 +136,7 @@ function pushRecent(itemId) {
   localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(state.recentIds));
 }
 
-function progressKey(item, epTitle = '') {
-  return epTitle ? `${item.id}::${epTitle}` : item.id;
-}
+function progressKey(item, epTitle = '') { return epTitle ? `${item.id}::${epTitle}` : item.id; }
 
 function saveProgress(force = false) {
   const item = state.currentItem;
@@ -168,137 +180,143 @@ function normalizeSeasons(item) {
   if (Array.isArray(item.temporadas) && item.temporadas.length) {
     return item.temporadas.map((t, sIdx) => ({
       nome: t.nome || t.titulo || `Temporada ${t.numero || sIdx + 1}`,
-      episodios: (t.episodios || []).filter((ep) => ep && (Array.isArray(ep.fontes) || Array.isArray(ep.urls) || ep.url)).map((ep, eIdx) => ({
-        titulo: ep.titulo || ep.nome || `Episódio ${eIdx + 1}`,
-        fontes: normalizeSources(ep)
-      }))
+      episodios: (t.episodios || [])
+        .filter((ep) => ep && (Array.isArray(ep.fontes) || Array.isArray(ep.urls) || ep.url))
+        .map((ep, eIdx) => ({ titulo: ep.titulo || ep.nome || `Episódio ${eIdx + 1}`, fontes: normalizeSources(ep) }))
     }));
-  }
-  if (Array.isArray(item.episodios) && item.episodios.length) {
-    const grouped = new Map();
-    item.episodios.forEach((ep, idx) => {
-      const m = (ep.titulo || '').match(/T(\d{1,2})/i);
-      const sNum = ep.temporada || (m ? Number(m[1]) : 1);
-      const sName = `Temporada ${sNum}`;
-      if (!grouped.has(sName)) grouped.set(sName, []);
-      grouped.get(sName).push({ titulo: ep.titulo || ep.nome || `Episódio ${idx + 1}`, fontes: normalizeSources(ep) });
-    });
-    return [...grouped.entries()].map(([nome, episodios]) => ({ nome, episodios }));
   }
   return [];
 }
 
-function normalizeShelves(rawShelves, defaultType = 'canal', fallbackTitle = 'Catálogo') {
-  if (!Array.isArray(rawShelves)) return [];
-  const mapItem = (item, fallbackId) => {
-    const temporadas = normalizeSeasons(item);
-    const tipo = item.tipo || (temporadas.length ? 'serie' : defaultType);
-    return {
-      id: item.id || fallbackId,
-      tipo,
-      restrito: Boolean(item.restrito || tipo === 'restrito'),
-      nome: item.nome || item.titulo || 'Sem título',
-      logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
-      banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
-      sinopse: item.sinopse || item.descricao || '',
-      ano: item.ano || '',
-      fontes: normalizeSources(item),
-      temporadas
-    };
-  };
+function normalizeItems(rawItems, defaultType) {
+  if (!Array.isArray(rawItems)) return [];
+  return rawItems
+    .map((item, idx) => {
+      const temporadas = normalizeSeasons(item);
+      const tipo = item.tipo || (temporadas.length ? 'serie' : defaultType);
+      return {
+        id: item.id || `${defaultType}-${idx}`,
+        tvg_id: item.tvg_id || '',
+        tipo,
+        restrito: Boolean(item.restrito || tipo === 'restrito'),
+        nome: item.nome || item.titulo || 'Sem título',
+        grupo: item.grupo || '',
+        qualidade: item.qualidade || '',
+        audio: item.audio || '',
+        logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
+        banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
+        sinopse: item.sinopse || item.descricao || '',
+        ano: item.ano || '',
+        ficha_tecnica: item.ficha_tecnica || {},
+        fontes: normalizeSources(item),
+        temporadas
+      };
+    })
+    .filter((item) => !isAdultItem(item));
+}
 
-  const shelves = rawShelves.length && !Array.isArray(rawShelves[0]?.itens)
-    ? [{ titulo: fallbackTitle, itens: rawShelves.map((it, idx) => mapItem(it, `${fallbackTitle}-${idx}`)) }]
-    : rawShelves.map((shelf, sIdx) => ({
-        titulo: shelf.titulo || shelf.nome || `Prateleira ${sIdx + 1}`,
-        itens: (shelf.itens || shelf.items || []).map((it, iIdx) => mapItem(it, `${sIdx}-${iIdx}`))
-      }));
-
-  return shelves
-    .map((shelf) => ({
-      titulo: shelf.titulo,
-      itens: (shelf.itens || []).filter((item) => !isAdultItem(item, shelf.titulo))
+function normalizeShelves(rawShelves, defaultType, fallbackTitle) {
+  if (!Array.isArray(rawShelves) || !rawShelves.length) return [];
+  if (!Array.isArray(rawShelves[0]?.itens)) {
+    const items = normalizeItems(rawShelves, defaultType);
+    return items.length ? [{ titulo: fallbackTitle, itens: items }] : [];
+  }
+  return rawShelves
+    .map((shelf, sIdx) => ({
+      titulo: shelf.titulo || shelf.nome || `Prateleira ${sIdx + 1}`,
+      itens: normalizeItems(shelf.itens || shelf.items || [], defaultType)
     }))
     .filter((shelf) => !ADULT_TEXT_RE.test(shelf.titulo) && shelf.itens.length > 0);
 }
 
 async function fetchJson(url) {
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status} em ${url}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
-async function loadFallbackCatalog() {
-  if (state.fallbackLoaded) return state.fallbackCatalog;
-  state.fallbackLoaded = true;
+async function loadEpgIfNeeded() {
+  if (state.epgMap !== null) return state.epgMap;
   try {
-    const data = await fetchJson(FALLBACK_CATALOG_URL);
-    if (Array.isArray(data.categorias)) {
-      state.fallbackCatalog = data.categorias
-        .filter((cat) => String(cat.id || '').toLowerCase() !== 'restritos')
-        .map((cat) => {
-          const key = String(cat.id || '').toLowerCase();
-          const def = key === 'filmes' ? 'filme' : key === 'series' ? 'serie' : 'canal';
-          return { id: key, nome: cat.nome || cat.id, icone: cat.icone || '📁', prateleiras: normalizeShelves(cat.prateleiras, def, cat.nome) };
-        });
-    }
-  } catch {}
-  return state.fallbackCatalog;
-}
-
-async function buildComposedHome() {
-  const entries = await Promise.all(['filmes', 'series', 'canais'].map((k) => loadTabData(k)));
-  const prateleiras = [];
-  for (const entry of entries) {
-    if (!entry?.prateleiras?.length) continue;
-    for (const shelf of entry.prateleiras.slice(0, 2)) {
-      if (shelf.itens?.length) prateleiras.push({ titulo: `${entry.nome} • ${shelf.titulo}`, itens: shelf.itens.slice(0, 12) });
-    }
+    state.epgMap = await fetchJson('./data/epg.json');
+  } catch {
+    state.epgMap = {};
   }
-  return { id: 'home', nome: 'Início', icone: '🏠', prateleiras };
+  return state.epgMap;
 }
 
-async function loadTabData(tabId) {
+function getEpgSummary(item) {
+  if (!state.epgMap || !item?.tvg_id) return null;
+  const entry = state.epgMap[item.tvg_id];
+  if (!entry) return null;
+  const nowSec = Date.now() / 1000;
+  const atual = entry.atual || null;
+  const proximo = entry.proximo || null;
+  let pct = 0;
+  if (atual?.inicio_ts && atual?.fim_ts && atual.fim_ts > atual.inicio_ts) {
+    pct = Math.min(100, Math.max(0, Math.round(((nowSec - atual.inicio_ts) / (atual.fim_ts - atual.inicio_ts)) * 100)));
+  }
+  return { atual, proximo, pct };
+}
+
+async function loadTabData(tabId, loadNextPart = false) {
   const key = String(tabId).toLowerCase();
-  if (key === 'restritos') return null;
-  if (state.loadedTabs.has(key)) return state.loadedTabs.get(key);
+  if (key === 'favoritos') return null;
   const meta = state.tabsMeta.find((t) => t.id === key) || { id: key, nome: key, icone: '📁' };
   const def = key === 'filmes' ? 'filme' : key === 'series' ? 'serie' : 'canal';
-  const endpoint = TAB_ENDPOINTS[key];
 
-  if (endpoint) {
-    try {
-      const data = await fetchJson(endpoint);
-      const rawShelves = Array.isArray(data.prateleiras) ? data.prateleiras
-        : Array.isArray(data.categorias) ? (data.categorias.find((c) => String(c.id).toLowerCase() === key)?.prateleiras || []) : data;
-      const entry = { id: key, nome: data.nome || meta.nome, icone: data.icone || meta.icone, prateleiras: normalizeShelves(rawShelves, def, meta.nome) };
-      state.loadedTabs.set(key, entry);
-      return entry;
-    } catch {}
+  if (key === 'canais') await loadEpgIfNeeded();
+
+  if ((key === 'filmes' || key === 'series') && !loadNextPart && state.loadedTabs.has(key)) {
+    return state.loadedTabs.get(key);
   }
-  if (key === 'home') {
-    const homeEntry = await buildComposedHome();
-    if (homeEntry.prateleiras.length) { state.loadedTabs.set('home', homeEntry); return homeEntry; }
+
+  if (key === 'filmes' || key === 'series') {
+    let pState = state.partitionState.get(key);
+    if (!pState) {
+      try {
+        const idx = await fetchJson(TAB_ENDPOINTS[key]);
+        pState = { parts: idx.parts || [], nextIdx: 0, total: idx.total || 0, items: [] };
+      } catch {
+        const raw = await fetchJson(FALLBACK_ENDPOINTS[key]);
+        const items = normalizeItems(raw, def);
+        const entry = { id: key, nome: meta.nome, icone: meta.icone, prateleiras: [{ titulo: `Todos os ${meta.nome.toLowerCase()}`, itens }] };
+        state.loadedTabs.set(key, entry);
+        return entry;
+      }
+      state.partitionState.set(key, pState);
+    }
+    if (pState.nextIdx < pState.parts.length) {
+      const partUrl = pState.parts[pState.nextIdx++];
+      const partItems = await fetchJson(partUrl);
+      pState.items.push(...normalizeItems(partItems, def));
+    }
+    const entry = {
+      id: key,
+      nome: meta.nome,
+      icone: meta.icone,
+      totalCatalog: pState.total,
+      hasMoreParts: pState.nextIdx < pState.parts.length,
+      prateleiras: [{ titulo: `${meta.nome} (${pState.items.length} carregados)`, itens: pState.items }]
+    };
+    state.loadedTabs.set(key, entry);
+    return entry;
   }
-  const fb = await loadFallbackCatalog();
-  const matched = fb?.find((c) => c.id === key);
-  if (matched) { state.loadedTabs.set(key, matched); return matched; }
-  return null;
+
+  if (state.loadedTabs.has(key)) return state.loadedTabs.get(key);
+  const data = await fetchJson(TAB_ENDPOINTS[key]);
+  const rawShelves = Array.isArray(data.prateleiras) ? data.prateleiras : data;
+  const entry = { id: key, nome: meta.nome, icone: meta.icone, prateleiras: normalizeShelves(rawShelves, def, meta.nome) };
+  state.loadedTabs.set(key, entry);
+  return entry;
 }
 
-async function preloadAllCategories() {
-  if (state.allTabsPreloaded) return;
-  await Promise.all(['canais', 'filmes', 'series'].map((k) => loadTabData(k)));
-  state.allTabsPreloaded = true;
-}
-
-function getAllItemsFlat(includeHome = false) {
+function getAllItemsFlat() {
   const map = new Map();
-  for (const [tabKey, entry] of state.loadedTabs.entries()) {
-    if (!includeHome && tabKey === 'home') continue;
+  for (const [, entry] of state.loadedTabs.entries()) {
     for (const shelf of entry.prateleiras || []) {
       for (const item of shelf.itens || []) {
-        if (!map.has(item.id)) map.set(item.id, { ...item, _categoria: entry.nome, _prateleira: shelf.titulo });
+        if (!map.has(item.id)) map.set(item.id, item);
       }
     }
   }
@@ -312,6 +330,7 @@ function toggleFavorite(itemId, event) {
   saveFavorites();
   renderSidebar();
   syncHeroFavButton();
+  syncDetailFavButton();
   syncModalFavButton();
   renderContent();
 }
@@ -321,6 +340,13 @@ function syncHeroFavButton() {
   const inList = state.favorites.has(state.heroItem.id);
   els.btnHeroFav.classList.toggle('active', inList);
   els.btnHeroFav.textContent = inList ? '✓ Na minha lista' : '+ Na minha lista';
+}
+
+function syncDetailFavButton() {
+  if (!state.detailItem || !els.btnDetailFav) return;
+  const inList = state.favorites.has(state.detailItem.id);
+  els.btnDetailFav.classList.toggle('active', inList);
+  els.btnDetailFav.textContent = inList ? '✓ Na minha lista' : '+ Na minha lista';
 }
 
 function syncModalFavButton() {
@@ -335,21 +361,17 @@ function setSidebarOpen(open) {
 
 function applyViewMode() {
   els.shelvesContainer?.classList.toggle('grid-mode', state.viewMode === 'grid');
-  if (els.btnViewToggle) {
-    els.btnViewToggle.textContent = state.viewMode === 'grid' ? '⊞ Grelha' : '☰ Carrossel';
-  }
+  if (els.btnViewToggle) els.btnViewToggle.textContent = state.viewMode === 'grid' ? '⊞ Grelha' : '☰ Carrossel';
 }
 
 function renderSidebar() {
   if (!els.sidebarNav) return;
   els.sidebarNav.innerHTML = '';
   state.tabsMeta.forEach((meta) => {
-    const cached = state.loadedTabs.get(meta.id);
-    const total = cached ? (cached.prateleiras || []).reduce((acc, p) => acc + (p.itens?.length || 0), 0) : '';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `sidebar-item ${state.activeTab === meta.id ? 'active' : ''}`;
-    btn.innerHTML = `<span class="sidebar-item-left"><span>${meta.icone}</span><span>${meta.nome}</span></span>${total !== '' ? `<span class="sidebar-count">${total}</span>` : ''}`;
+    btn.innerHTML = `<span class="sidebar-item-left"><span>${meta.icone}</span><span>${meta.nome}</span></span>`;
     btn.addEventListener('click', () => { switchTab(meta.id); setSidebarOpen(false); });
     els.sidebarNav.appendChild(btn);
   });
@@ -381,6 +403,7 @@ function createCard(item) {
   const isFav = state.favorites.has(item.id);
   const isPoster = item.tipo === 'filme' || item.tipo === 'serie';
   const pct = getProgressPct(item);
+  const epg = item.tipo === 'canal' ? getEpgSummary(item) : null;
   const initials = (item.nome || '?').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
   const card = document.createElement('article');
@@ -390,16 +413,21 @@ function createCard(item) {
       ${item.logo ? `<img src="${item.logo}" alt="${item.nome}" loading="lazy">` : `<span class="thumb-fallback">${initials}</span>`}
     </div>
     ${pct > 0 && pct < 98 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+    ${epg?.pct ? `<div class="progress-track"><div class="progress-fill" style="width:${epg.pct}%"></div></div>` : ''}
     <div class="channel-meta">
       <span class="channel-name" title="${item.nome}">${item.nome}</span>
       <button type="button" class="btn-fav-card ${isFav ? 'active' : ''}" title="Minha lista">★</button>
     </div>
+    ${epg?.atual ? `<div class="epg-line" title="Agora: ${epg.atual.titulo}">Agora: ${epg.atual.titulo}</div>` : ''}
   `;
 
   const img = card.querySelector('img');
   if (img) img.addEventListener('error', () => { img.parentElement.innerHTML = `<span class="thumb-fallback">${initials}</span>`; });
   card.querySelector('.btn-fav-card')?.addEventListener('click', (e) => toggleFavorite(item.id, e));
-  card.addEventListener('click', () => openPlayer(item, 0));
+  card.addEventListener('click', () => {
+    if (item.tipo === 'canal') openPlayer(item, 0);
+    else openDetail(item);
+  });
   return card;
 }
 
@@ -440,17 +468,11 @@ function renderContent() {
   const q = state.searchQuery.trim().toLowerCase();
   if (els.searchInput) els.searchInput.placeholder = copy.busca;
   els.shelvesContainer.innerHTML = '';
+  els.btnLoadMorePart?.classList.add('hidden');
 
   if (q) {
     els.heroBanner?.classList.add('hidden');
-    const pool = state.activeTab === 'favoritos'
-      ? getAllItemsFlat().filter((i) => state.favorites.has(i.id))
-      : getAllItemsFlat();
-    const matches = pool.filter((item) =>
-      item.nome.toLowerCase().includes(q) ||
-      (item._categoria || '').toLowerCase().includes(q) ||
-      (item._prateleira || '').toLowerCase().includes(q)
-    );
+    const matches = getAllItemsFlat().filter((item) => item.nome.toLowerCase().includes(q) || (item.grupo || '').toLowerCase().includes(q));
     if (els.sectionTitle) els.sectionTitle.textContent = `Resultados para "${state.searchQuery.trim()}"`;
     if (els.sectionCount) els.sectionCount.textContent = formatCount(matches.length, 'home');
     if (!matches.length) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
@@ -460,8 +482,8 @@ function renderContent() {
 
   if (state.activeTab === 'favoritos') {
     els.heroBanner?.classList.add('hidden');
-    if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
     const favItems = getAllItemsFlat().filter((item) => state.favorites.has(item.id));
+    if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
     if (els.sectionCount) els.sectionCount.textContent = formatCount(favItems.length, 'favoritos');
     if (!favItems.length) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
     els.shelvesContainer.appendChild(renderShelf('Guardados na sua lista', favItems, 'favs::list'));
@@ -471,18 +493,7 @@ function renderContent() {
   const entry = state.loadedTabs.get(state.activeTab);
   renderHero(entry);
   if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
-
-  if (!entry) {
-    if (els.sectionCount) els.sectionCount.textContent = formatCount(0);
-    els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`;
-    return;
-  }
-
-  if (state.activeTab === 'home' && state.recentIds.length) {
-    const byId = new Map(getAllItemsFlat().map((i) => [i.id, i]));
-    const recents = state.recentIds.map((id) => byId.get(id)).filter(Boolean);
-    if (recents.length) els.shelvesContainer.appendChild(renderShelf('Continuar assistindo', recents, 'home::recent'));
-  }
+  if (!entry) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
 
   let totalVisible = 0;
   for (const shelf of entry.prateleiras || []) {
@@ -491,8 +502,52 @@ function renderContent() {
       els.shelvesContainer.appendChild(renderShelf(shelf.titulo, shelf.itens, `${state.activeTab}::${shelf.titulo}`));
     }
   }
-  if (els.sectionCount) els.sectionCount.textContent = formatCount(totalVisible);
-  if (!totalVisible) els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`;
+  const totalLabel = entry.totalCatalog ? `${totalVisible} / ${entry.totalCatalog}` : totalVisible;
+  if (els.sectionCount) els.sectionCount.textContent = `${totalLabel} ${COPY_BY_TAB[state.activeTab]?.unidade[1] || 'itens'}`;
+  if (entry.hasMoreParts && els.btnLoadMorePart) els.btnLoadMorePart.classList.remove('hidden');
+}
+
+function openDetail(item) {
+  state.detailItem = item;
+  syncDetailFavButton();
+  if (els.detailTitle) els.detailTitle.textContent = item.nome;
+  if (els.detailBackdrop) els.detailBackdrop.style.backgroundImage = item.banner ? `url("${item.banner}")` : 'none';
+  if (els.detailSynopsis) els.detailSynopsis.textContent = item.sinopse || 'Sinopse indisponível.';
+
+  const badges = [item.ano, item.qualidade, item.audio, item.grupo].filter(Boolean);
+  if (els.detailBadges) els.detailBadges.innerHTML = badges.map((b) => `<span>${b}</span>`).join('');
+
+  const ft = item.ficha_tecnica || {};
+  const specs = [
+    ['Direção', ft.direcao || '—'],
+    ['Elenco', (ft.elenco || []).join(', ') || '—'],
+    ['Gêneros', (ft.generos || []).join(', ') || item.grupo || '—'],
+    ['Duração', ft.duracao || '—']
+  ];
+  if (els.detailSpecs) {
+    els.detailSpecs.innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  }
+
+  const seasons = item.temporadas || [];
+  if (seasons.length > 0 && els.detailEpisodes) {
+    els.detailEpisodes.classList.remove('hidden');
+    els.detailSeasonSelect.innerHTML = seasons.map((t, i) => `<option value="${i}">${t.nome}</option>`).join('');
+    const fillEps = (sIdx) => {
+      const eps = seasons[sIdx]?.episodios || [];
+      els.detailEpisodeSelect.innerHTML = eps.map((ep, i) => `<option value="${i}">${ep.titulo}</option>`).join('');
+    };
+    fillEps(0);
+    els.detailSeasonSelect.onchange = (e) => fillEps(Number(e.target.value) || 0);
+  } else {
+    els.detailEpisodes?.classList.add('hidden');
+  }
+
+  els.detailModal?.classList.remove('hidden');
+}
+
+function closeDetail() {
+  els.detailModal?.classList.add('hidden');
+  state.detailItem = null;
 }
 
 async function switchTab(tabId, { resetSearch = true } = {}) {
@@ -503,17 +558,11 @@ async function switchTab(tabId, { resetSearch = true } = {}) {
     if (els.searchInput) els.searchInput.value = '';
     els.clearSearch?.classList.add('hidden');
   }
-  const copy = COPY_BY_TAB[key] || COPY_BY_TAB.home;
-  if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
-  if (els.sectionCount) els.sectionCount.textContent = formatCount(0, key);
   els.heroBanner?.classList.add('hidden');
+  els.btnLoadMorePart?.classList.add('hidden');
   renderSidebar();
   if (els.shelvesContainer) els.shelvesContainer.innerHTML = '<div class="loading-spinner">A carregar...</div>';
-
-  if (key === 'favoritos') await preloadAllCategories();
-  else await loadTabData(key);
-
-  renderSidebar();
+  await loadTabData(key, false);
   renderContent();
 }
 
@@ -545,7 +594,7 @@ function playSourceOnList(fontes, index, autoFailover, resumeKey = '') {
   state.currentSourcesList = fontes || [];
   const fonte = state.currentSourcesList[index];
   if (!fonte || !fonte.url) {
-    if (els.loaderMessage) els.loaderMessage.textContent = 'Sem fonte válida disponível.';
+    if (els.loaderMessage) els.loaderMessage.textContent = 'Sem fonte reproduzível disponível.';
     els.playerLoader?.classList.remove('hidden');
     return;
   }
@@ -627,21 +676,32 @@ function playNextEpisode() {
   }
 }
 
-function openPlayer(item, sourceIndex = 0) {
+function openPlayer(item, sourceIndex = 0, seasonIdx = 0, epIdx = 0) {
   setSidebarOpen(false);
+  closeDetail();
   state.currentItem = item;
   pushRecent(item.id);
   syncModalFavButton();
   els.playerModal?.classList.remove('hidden');
+
+  if (els.playerEpgInfo) {
+    const epg = item.tipo === 'canal' ? getEpgSummary(item) : null;
+    if (epg?.atual) {
+      els.playerEpgInfo.textContent = `Agora: ${epg.atual.titulo}${epg.proximo ? ` • A seguir: ${epg.proximo.titulo}` : ''}`;
+      els.playerEpgInfo.classList.remove('hidden');
+    } else {
+      els.playerEpgInfo.classList.add('hidden');
+    }
+  }
 
   state.currentSeasons = item.temporadas || [];
   if (state.currentSeasons.length > 0) {
     els.episodesBar?.classList.remove('hidden');
     if (els.seasonSelect) {
       els.seasonSelect.innerHTML = state.currentSeasons.map((t, i) => `<option value="${i}">${t.nome}</option>`).join('');
-      els.seasonSelect.value = '0';
+      els.seasonSelect.value = String(seasonIdx);
     }
-    populateEpisodesSelect(0, 0);
+    populateEpisodesSelect(seasonIdx, epIdx);
   } else {
     els.episodesBar?.classList.add('hidden');
     if (els.playerTitle) els.playerTitle.textContent = item.nome;
@@ -662,7 +722,6 @@ function closePlayer() {
   els.playerModal?.classList.add('hidden');
   state.currentItem = null;
   state.currentSourcesList = [];
-  if (state.activeTab === 'home') renderContent();
 }
 
 function bindEvents() {
@@ -674,10 +733,16 @@ function bindEvents() {
     applyViewMode();
   });
 
-  els.searchInput?.addEventListener('input', async (e) => {
+  els.btnLoadMorePart?.addEventListener('click', async () => {
+    if (state.activeTab === 'filmes' || state.activeTab === 'series') {
+      await loadTabData(state.activeTab, true);
+      renderContent();
+    }
+  });
+
+  els.searchInput?.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     els.clearSearch?.classList.toggle('hidden', !state.searchQuery);
-    if (state.searchQuery.trim()) await preloadAllCategories();
     renderContent();
   });
   els.clearSearch?.addEventListener('click', () => {
@@ -685,6 +750,15 @@ function bindEvents() {
     if (els.searchInput) els.searchInput.value = '';
     els.clearSearch.classList.add('hidden');
     renderContent();
+  });
+
+  els.btnCloseDetail?.addEventListener('click', closeDetail);
+  els.btnDetailFav?.addEventListener('click', () => { if (state.detailItem) toggleFavorite(state.detailItem.id); });
+  els.btnDetailPlay?.addEventListener('click', () => {
+    if (!state.detailItem) return;
+    const sIdx = Number(els.detailSeasonSelect?.value || 0);
+    const eIdx = Number(els.detailEpisodeSelect?.value || 0);
+    openPlayer(state.detailItem, 0, sIdx, eIdx);
   });
 
   els.btnClosePlayer?.addEventListener('click', closePlayer);
@@ -719,17 +793,9 @@ function bindEvents() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       setSidebarOpen(false);
+      closeDetail();
       els.sourcesMenu?.classList.add('hidden');
-      return;
     }
-    if (!els.videoElement || els.playerModal?.classList.contains('hidden')) return;
-    if (['INPUT', 'SELECT'].includes(document.activeElement?.tagName || '')) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      els.videoElement.paused ? els.videoElement.play().catch(() => {}) : els.videoElement.pause();
-    }
-    if (e.key.toLowerCase() === 'm') els.videoElement.muted = !els.videoElement.muted;
-    if (e.key.toLowerCase() === 'f') els.btnFullscreen?.click();
   });
 }
 
