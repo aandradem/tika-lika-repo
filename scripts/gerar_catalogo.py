@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_M3U_PATH = Path("data/lista.m3u")
 DEFAULT_OUT_DIR = Path("data")
 DEFAULT_CACHE_PATH = Path("data/tmdb_cache.json")
+DEFAULT_TMDB_MAX = int(os.getenv("TMDB_MAX_CONSULTAS", "80"))
 
 SERIES_RE = re.compile(r"^(.*?)\s*[.\-_\s]*[Ss](\d{1,2})\s*[Ee](\d{1,3})\b", re.IGNORECASE)
 YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
@@ -31,6 +32,7 @@ class CatalogConfig:
     out_dir: Path = DEFAULT_OUT_DIR
     cache_path: Path = DEFAULT_CACHE_PATH
     use_tmdb: bool = True
+    tmdb_max: int = DEFAULT_TMDB_MAX
 
 
 def slug_id(prefix: str, text: str) -> str:
@@ -77,10 +79,14 @@ def clean_title(raw: str) -> str:
     return t.strip(" -_|•:")
 
 
-def atomic_write_json(path: Path, data: object) -> None:
+def atomic_write_json(path: Path, data: object, minify: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    if minify:
+        payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    else:
+        payload = json.dumps(data, ensure_ascii=False, indent=2)
+    tmp_path.write_text(payload, encoding="utf-8")
     os.replace(tmp_path, path)
 
 
@@ -97,13 +103,16 @@ def load_cache(cache_path: Path) -> dict:
     return {}
 
 
-def tmdb_lookup(title: str, kind: str, year: str, cache: dict, api_key: str) -> dict:
+def tmdb_lookup(title: str, kind: str, year: str, cache: dict, api_key: str, budget: list[int]) -> dict:
     if not api_key or not title:
         return {}
     key = f"{kind}|{title.lower()}|{year}"
     if key in cache:
         return cache[key]
+    if budget[0] <= 0:
+        return {}
 
+    budget[0] -= 1
     endpoint = "tv" if kind == "serie" else "movie"
     params = {"api_key": api_key, "language": "pt-BR", "query": title}
     if year:
@@ -205,6 +214,7 @@ def build_catalog(cfg: CatalogConfig) -> None:
     api_key = os.getenv("TMDB_API_KEY", "").strip() if cfg.use_tmdb else ""
     entries = parse_m3u(cfg.m3u_path)
     cache = load_cache(cfg.cache_path)
+    tmdb_budget = [max(0, cfg.tmdb_max)]
 
     canais_map: dict[str, dict] = {}
     filmes_map: dict[str, dict] = {}
@@ -264,7 +274,7 @@ def build_catalog(cfg: CatalogConfig) -> None:
             norm_title = normalize_key(base_title) or base_title.lower()
             key = f"{norm_title}|{year}"
             if key not in filmes_map:
-                extra = tmdb_lookup(base_title, "filme", year, cache, api_key)
+                extra = tmdb_lookup(base_title, "filme", year, cache, api_key, tmdb_budget)
                 filmes_map[key] = {
                     "id": slug_id("mv", key),
                     "titulo": extra.get("titulo") or base_title,
@@ -300,7 +310,7 @@ def build_catalog(cfg: CatalogConfig) -> None:
 
             s_key = normalize_key(serie_name) or serie_name.lower()
             if s_key not in series_map:
-                extra = tmdb_lookup(serie_name, "serie", year, cache, api_key)
+                extra = tmdb_lookup(serie_name, "serie", year, cache, api_key, tmdb_budget)
                 series_map[s_key] = {
                     "id": slug_id("sr", s_key),
                     "titulo": extra.get("titulo") or serie_name,
@@ -370,18 +380,21 @@ def build_catalog(cfg: CatalogConfig) -> None:
     filmes_final = reserve_and_filter(list(filmes_map.values()))
     canais_final = reserve_and_filter(list(canais_map.values()))
 
-    atomic_write_json(cfg.out_dir / "canais.json", canais_final)
-    atomic_write_json(cfg.out_dir / "filmes.json", filmes_final)
-    atomic_write_json(cfg.out_dir / "series.json", series_list)
-    atomic_write_json(cfg.out_dir / "revisao.json", revisao_list)
+    atomic_write_json(cfg.out_dir / "canais.json", canais_final, minify=True)
+    atomic_write_json(cfg.out_dir / "filmes.json", filmes_final, minify=True)
+    atomic_write_json(cfg.out_dir / "series.json", series_list, minify=True)
+    atomic_write_json(cfg.out_dir / "revisao.json", revisao_list, minify=True)
     if cfg.use_tmdb:
-        atomic_write_json(cfg.cache_path, cache)
+        atomic_write_json(cfg.cache_path, cache, minify=True)
 
+    usadas = max(0, cfg.tmdb_max) - tmdb_budget[0]
     print("=== RELATÓRIO ===")
     print(f"Canais:  {len(canais_final)} (variantes mescladas em urls[]: {merged_canais})")
     print(f"Filmes:  {len(filmes_final)} (variantes mescladas em urls[]: {merged_filmes})")
     print(f"Séries:  {len(series_list)} (episódios mesclados em urls[]: {merged_episodios})")
     print(f"Revisão: {len(revisao_list)} itens ambíguos em {cfg.out_dir / 'revisao.json'}")
+    if cfg.use_tmdb:
+        print(f"TMDb:    {usadas} novas consultas nesta execução (cache: {len(cache)} itens)")
 
 
 def main() -> None:
@@ -390,12 +403,14 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH)
     parser.add_argument("--no-tmdb", action="store_true")
+    parser.add_argument("--tmdb-max", type=int, default=DEFAULT_TMDB_MAX)
     args = parser.parse_args()
     cfg = CatalogConfig(
         m3u_path=args.m3u,
         out_dir=args.out_dir,
         cache_path=args.cache,
         use_tmdb=not args.no_tmdb,
+        tmdb_max=args.tmdb_max,
     )
     build_catalog(cfg)
 
