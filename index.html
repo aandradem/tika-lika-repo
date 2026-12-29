@@ -53,7 +53,39 @@
       </div>
 
       <div id="shelvesContainer" class="shelves"></div>
+      <div class="load-more-wrap">
+        <button id="btnLoadMorePart" type="button" class="ghost-btn hidden">Carregar mais títulos</button>
+      </div>
     </main>
+  </div>
+
+  <!-- Modal de Detalhes (Filmes / Séries / EPG) -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="detail-shell">
+      <div class="detail-hero">
+        <div id="detailBackdrop" class="detail-backdrop"></div>
+        <button id="btnCloseDetail" type="button" class="ghost-btn detail-close">✕ Fechar</button>
+      </div>
+      <div class="detail-body">
+        <div class="detail-main">
+          <h2 id="detailTitle">Título</h2>
+          <div id="detailBadges" class="detail-badges"></div>
+          <p id="detailSynopsis" class="detail-synopsis"></p>
+          <dl id="detailSpecs" class="detail-specs"></dl>
+          <div class="hero-actions">
+            <button id="btnDetailPlay" type="button" class="light-btn">▶ Assistir</button>
+            <button id="btnDetailFav" type="button" class="ghost-btn">+ Na minha lista</button>
+          </div>
+        </div>
+        <div id="detailEpisodes" class="detail-episodes hidden">
+          <h3>Temporadas e episódios</h3>
+          <div class="episodes-bar">
+            <select id="detailSeasonSelect" aria-label="Temporada"></select>
+            <select id="detailEpisodeSelect" aria-label="Episódio"></select>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Player Modal -->
@@ -64,6 +96,7 @@
         <div class="player-title-wrap">
           <strong id="playerTitle">A reproduzir</strong>
           <span id="playerSourceBadge" class="player-sub">Filme • Principal</span>
+          <span id="playerEpgInfo" class="player-epg hidden"></span>
         </div>
         <div class="player-controls">
           <button id="btnSources" type="button" class="ghost-btn player-audio-btn">Áudio / Fonte ▾</button>
