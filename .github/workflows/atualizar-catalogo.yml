@@ -28,12 +28,13 @@ jobs:
           restore-keys: |
             tmdb-cache-
 
-      - name: Baixar M3U (via Secret)
+      - name: Baixar M3U e EPG (via Secret)
         env:
           M3U_URL: ${{ secrets.M3U_FONTE_URL }}
           M3U_RESERVA_URL: ${{ secrets.M3U_RESERVA_URL }}
           M3U_USER_AGENT: ${{ secrets.M3U_USER_AGENT }}
           M3U_REFERER: ${{ secrets.M3U_REFERER }}
+          EPG_URL: ${{ secrets.EPG_URL }}
         run: |
           if [ -z "$M3U_URL" ] && [ -z "$M3U_RESERVA_URL" ]; then
             echo "Erro: configure ao menos o secret M3U_FONTE_URL."
@@ -68,34 +69,36 @@ jobs:
             exit 1
           fi
 
+          EPG_ARG=""
+          if [ -n "$EPG_URL" ]; then
+            if curl -fsSL --connect-timeout 10 --max-time 30 "$EPG_URL" -o data/epg.xml && [ -s data/epg.xml ]; then
+              EPG_ARG="--epg data/epg.xml"
+            else
+              echo "Aviso: falha ao baixar EPG; seguindo sem grade."
+              rm -f data/epg.xml
+            fi
+          fi
+          echo "EPG_ARG=$EPG_ARG" >> "$GITHUB_ENV"
+
       - name: Gerar JSONs do catálogo
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TMDB_MAX_CONSULTAS: "80"
         run: |
-          if [ -f "scripts/gerar_catalogo.py" ]; then
-            SCRIPT="scripts/gerar_catalogo.py"
-          elif [ -f "gerar_catalogo.py" ]; then
-            SCRIPT="gerar_catalogo.py"
-          else
-            echo "Erro: gerar_catalogo.py não encontrado."
-            ls -la
-            exit 1
-          fi
-
+          SCRIPT="scripts/gerar_catalogo.py"
           if [ -n "$TMDB_API_KEY" ]; then
-            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json --tmdb-max "$TMDB_MAX_CONSULTAS"
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json --tmdb-max "$TMDB_MAX_CONSULTAS" $EPG_ARG
           else
-            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb $EPG_ARG
           fi
 
       - name: Commit das alterações
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/canais.json data/filmes.json data/series.json data/revisao.json
+          git add data/canais.json data/filmes.json data/series.json data/revisao.json data/home.json data/manifest.json data/epg.json data/filmes data/series
           if ! git diff --cached --quiet; then
-            git commit -m "chore: atualiza catalogo"
+            git commit -m "chore: atualiza catalogo particionado"
             git pull --rebase --autostash -X ours origin main
             git push
           else
