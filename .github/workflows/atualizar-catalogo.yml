@@ -20,6 +20,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Restaurar cache TMDb
+        uses: actions/cache@v4
+        with:
+          path: data/tmdb_cache.json
+          key: tmdb-cache-${{ github.run_id }}
+          restore-keys: |
+            tmdb-cache-
+
       - name: Baixar M3U (via Secret)
         env:
           M3U_URL: ${{ secrets.M3U_FONTE_URL }}
@@ -63,6 +71,7 @@ jobs:
       - name: Gerar JSONs do catálogo
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_MAX_CONSULTAS: "80"
         run: |
           if [ -f "scripts/gerar_catalogo.py" ]; then
             SCRIPT="scripts/gerar_catalogo.py"
@@ -75,7 +84,7 @@ jobs:
           fi
 
           if [ -n "$TMDB_API_KEY" ]; then
-            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json --tmdb-max "$TMDB_MAX_CONSULTAS"
           else
             python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb
           fi
@@ -87,7 +96,7 @@ jobs:
           git add data/canais.json data/filmes.json data/series.json data/revisao.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: atualiza catalogo"
-            git pull --rebase --autostash origin HEAD
+            git pull --rebase --autostash -X ours origin main
             git push
           else
             echo "Nenhuma alteração no catálogo."
