@@ -1,0 +1,404 @@
+import argparse
+import hashlib
+import json
+import logging
+import os
+import re
+import unicodedata
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_M3U_PATH = Path("data/lista.m3u")
+DEFAULT_OUT_DIR = Path("data")
+DEFAULT_CACHE_PATH = Path("data/tmdb_cache.json")
+
+SERIES_RE = re.compile(r"^(.*?)\s*[.\-_\s]*[Ss](\d{1,2})\s*[Ee](\d{1,3})\b", re.IGNORECASE)
+YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
+ATTR_RE = re.compile(r'([\w-]+)=(?:"([^"]*)"|\'([^\']*)\'|([^\s,]+))')
+QUALITY_NOISE_RE = re.compile(
+    r"\b(4K|UHD|FHD|FULL\s*HD|HD|SD|H\.?264|H\.?265|HEVC|AVC|AAC|AC3|60FPS|30FPS|2160P|1080P|720P|480P|DUAL|DUB|DUBLADO|LEG|LEGENDADO|PT-?BR|CAM|TS|HDCAM)\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class CatalogConfig:
+    m3u_path: Path = DEFAULT_M3U_PATH
+    out_dir: Path = DEFAULT_OUT_DIR
+    cache_path: Path = DEFAULT_CACHE_PATH
+    use_tmdb: bool = True
+
+
+def slug_id(prefix: str, text: str) -> str:
+    h = hashlib.sha256(text.lower().strip().encode("utf-8")).hexdigest()[:16]
+    clean = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:32]
+    return f"{prefix}-{clean}-{h}"
+
+
+def normalize_key(text: str) -> str:
+    s = unicodedata.normalize("NFKD", text or "")
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    s = QUALITY_NOISE_RE.sub(" ", s.lower())
+    s = re.sub(r"\[[^\]]*\]|\([^\)]*\)", " ", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return re.sub(r"\s+", " ", s)
+
+
+def detect_quality(text: str) -> str:
+    t = text.upper()
+    if any(k in t for k in ("4K", "UHD", "2160P")):
+        return "4K"
+    if any(k in t for k in ("FHD", "1080P", "FULL HD")):
+        return "FHD"
+    if any(k in t for k in ("HD", "720P")):
+        return "HD"
+    return "SD"
+
+
+def detect_audio(text: str) -> str:
+    t = text.upper()
+    if "DUAL" in t:
+        return "DUAL"
+    if any(k in t for k in ("LEG", "LEGENDADO")):
+        return "LEG"
+    if any(k in t for k in ("DUB", "DUBLADO", "PT-BR", "NACIONAL")):
+        return "PT-BR"
+    return ""
+
+
+def clean_title(raw: str) -> str:
+    t = QUALITY_NOISE_RE.sub("", raw or "")
+    t = re.sub(r"[\[\(\{].*?[\]\)\}]", "", t)
+    t = re.sub(r"\s{2,}", " ", t)
+    return t.strip(" -_|•:")
+
+
+def atomic_write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, path)
+
+
+def load_cache(cache_path: Path) -> dict:
+    if not cache_path.exists():
+        return {}
+    try:
+        parsed = json.loads(cache_path.read_text(encoding="utf-8"))
+        if isinstance(parsed, dict):
+            return parsed
+        logger.warning("Cache em %s inválido: esperado objeto JSON; reiniciando.", cache_path)
+    except Exception as exc:
+        logger.warning("Cache corrompido em %s (%s); reiniciando.", cache_path, exc)
+    return {}
+
+
+def tmdb_lookup(title: str, kind: str, year: str, cache: dict, api_key: str) -> dict:
+    if not api_key or not title:
+        return {}
+    key = f"{kind}|{title.lower()}|{year}"
+    if key in cache:
+        return cache[key]
+
+    endpoint = "tv" if kind == "serie" else "movie"
+    params = {"api_key": api_key, "language": "pt-BR", "query": title}
+    if year:
+        params["first_air_date_year" if endpoint == "tv" else "year"] = year
+
+    url = f"https://api.themoviedb.org/3/search/{endpoint}?{urllib.parse.urlencode(params)}"
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        results = data.get("results") or []
+        if not results:
+            cache[key] = {}
+            return {}
+        hit = results[0]
+        poster = f"https://image.tmdb.org/t/p/w500{hit['poster_path']}" if hit.get("poster_path") else ""
+        backdrop = f"https://image.tmdb.org/t/p/w1280{hit['backdrop_path']}" if hit.get("backdrop_path") else ""
+        info = {
+            "titulo": hit.get("name") or hit.get("title") or title,
+            "sinopse": hit.get("overview") or "",
+            "capa": poster,
+            "backdrop": backdrop,
+            "ano": (hit.get("first_air_date") or hit.get("release_date") or year)[:4],
+        }
+        cache[key] = info
+        return info
+    except Exception:
+        return {}
+
+
+def _unescape_title(raw_title: str) -> str:
+    t = raw_title.strip()
+    if len(t) >= 2 and t[0] == t[-1] and t[0] in ('"', "'"):
+        t = t[1:-1]
+    return t.replace('\\"', '"').replace("\\'", "'")
+
+
+def parse_m3u(path: Path) -> list[dict]:
+    lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    items = []
+    meta = None
+
+    for line in lines:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("#EXTINF"):
+            attrs = {}
+            for m in ATTR_RE.finditer(s):
+                val = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else m.group(4))
+                attrs[m.group(1)] = val or ""
+            raw_title = s.split(",", 1)[-1].strip() if "," in s else attrs.get("tvg-name", "Sem título")
+            meta = {
+                "raw_title": _unescape_title(raw_title),
+                "logo": attrs.get("tvg-logo", ""),
+                "group": attrs.get("group-title", "Geral").strip() or "Geral",
+                "url": "",
+                "vlc_opts": [],
+            }
+        elif s.startswith("#EXTVLCOPT:") and meta is not None:
+            meta["vlc_opts"].append(s.split(":", 1)[1].strip())
+        elif not s.startswith("#") and meta is not None:
+            meta["url"] = s
+            items.append(meta)
+            meta = None
+
+    return items
+
+
+def classify_strict(item: dict) -> str:
+    g = normalize_key(item.get("group", ""))
+    u = (item.get("url") or "").lower()
+    t = item.get("raw_title", "")
+
+    if "/series/" in u or SERIES_RE.search(t):
+        return "serie"
+    if "/movie/" in u or "/movies/" in u:
+        return "filme"
+    if "/live/" in u:
+        return "canal"
+
+    has_serie = any(k in g for k in ("serie", "series", "novela", "dorama", "anime", "temporada"))
+    has_filme = any(k in g for k in ("filme", "filmes", "vod", "cinema", "lancamento"))
+    has_canal = any(k in g for k in ("canal", "canais", "ao vivo", "tv aberta", "noticias", "esportes", "infantil"))
+
+    if has_serie and not has_filme:
+        return "serie"
+    if has_filme and not has_serie:
+        return "filme"
+    if has_canal and not has_filme and not has_serie:
+        return "canal"
+
+    return "revisao"
+
+
+def build_catalog(cfg: CatalogConfig) -> None:
+    if not cfg.m3u_path.exists():
+        raise FileNotFoundError(f"Arquivo não encontrado: {cfg.m3u_path}")
+
+    api_key = os.getenv("TMDB_API_KEY", "").strip() if cfg.use_tmdb else ""
+    entries = parse_m3u(cfg.m3u_path)
+    cache = load_cache(cfg.cache_path)
+
+    canais_map: dict[str, dict] = {}
+    filmes_map: dict[str, dict] = {}
+    series_map: dict[str, dict] = {}
+    revisao_list: list[dict] = []
+
+    merged_canais = 0
+    merged_filmes = 0
+    merged_episodios = 0
+
+    for e in entries:
+        tipo = classify_strict(e)
+        raw_title = e["raw_title"]
+        group = e["group"]
+        url = e["url"].strip()
+        logo = e["logo"]
+        qualidade = detect_quality(raw_title)
+        audio = detect_audio(raw_title)
+        year_m = YEAR_RE.search(raw_title)
+        year = year_m.group(1) if year_m else ""
+
+        if tipo == "revisao":
+            revisao_list.append({
+                "titulo": raw_title,
+                "grupo": group,
+                "url": url,
+                "capa": logo,
+                "motivo": "Grupo/URL ambíguo ou misto",
+            })
+            continue
+
+        if tipo == "canal":
+            base_title = clean_title(raw_title) or raw_title
+            key = normalize_key(base_title) or base_title.lower()
+            if key not in canais_map:
+                canais_map[key] = {
+                    "id": slug_id("ch", key),
+                    "titulo": base_title,
+                    "subtitulo": f"{group} • Ao Vivo",
+                    "tipo": "canal",
+                    "grupo": group,
+                    "ano": year,
+                    "qualidade": qualidade,
+                    "audio": audio,
+                    "ao_vivo": True,
+                    "capa": logo,
+                    "url": url,
+                    "urls": [url] if url else [],
+                    "sinopse": f"Canal ao vivo da categoria {group}.",
+                }
+            elif url and url not in canais_map[key]["urls"]:
+                canais_map[key]["urls"].append(url)
+                merged_canais += 1
+
+        elif tipo == "filme":
+            base_title = clean_title(YEAR_RE.sub("", raw_title)) or raw_title
+            norm_title = normalize_key(base_title) or base_title.lower()
+            key = f"{norm_title}|{year}"
+            if key not in filmes_map:
+                extra = tmdb_lookup(base_title, "filme", year, cache, api_key)
+                filmes_map[key] = {
+                    "id": slug_id("mv", key),
+                    "titulo": extra.get("titulo") or base_title,
+                    "subtitulo": " • ".join(filter(None, [group, extra.get("ano") or year])),
+                    "tipo": "filme",
+                    "grupo": group,
+                    "ano": extra.get("ano") or year,
+                    "duracao": "",
+                    "classificacao": "",
+                    "qualidade": qualidade,
+                    "audio": audio,
+                    "capa": extra.get("capa") or logo,
+                    "backdrop": extra.get("backdrop") or logo,
+                    "url": url,
+                    "urls": [url] if url else [],
+                    "elenco": [],
+                    "sinopse": extra.get("sinopse") or f"Filme da categoria {group}.",
+                }
+            elif url and url not in filmes_map[key]["urls"]:
+                filmes_map[key]["urls"].append(url)
+                merged_filmes += 1
+
+        else:
+            m = SERIES_RE.search(raw_title)
+            if m:
+                serie_name = clean_title(m.group(1)) or m.group(1).strip()
+                season_num = int(m.group(2))
+                ep_num = int(m.group(3))
+            else:
+                serie_name = clean_title(raw_title) or raw_title
+                season_num = 1
+                ep_num = 1
+
+            s_key = normalize_key(serie_name) or serie_name.lower()
+            if s_key not in series_map:
+                extra = tmdb_lookup(serie_name, "serie", year, cache, api_key)
+                series_map[s_key] = {
+                    "id": slug_id("sr", s_key),
+                    "titulo": extra.get("titulo") or serie_name,
+                    "subtitulo": group,
+                    "tipo": "serie",
+                    "grupo": group,
+                    "ano": extra.get("ano") or year,
+                    "classificacao": "",
+                    "qualidade": qualidade,
+                    "audio": audio,
+                    "capa": extra.get("capa") or logo,
+                    "backdrop": extra.get("backdrop") or logo,
+                    "elenco": [],
+                    "sinopse": extra.get("sinopse") or f"Série da categoria {group}.",
+                    "temporadas": {},
+                }
+
+            seasons = series_map[s_key]["temporadas"]
+            seasons.setdefault(season_num, {})
+            ep_key = f"s{season_num:02d}e{ep_num:02d}"
+            if ep_key not in seasons[season_num]:
+                seasons[season_num][ep_key] = {
+                    "id": f"ep-{s_key}-{ep_key}",
+                    "numero": ep_num,
+                    "titulo": f"Ep. {ep_num:02d} • T{season_num:02d}",
+                    "duracao": "",
+                    "capa": logo,
+                    "url": url,
+                    "urls": [url] if url else [],
+                }
+            elif url and url not in seasons[season_num][ep_key]["urls"]:
+                seasons[season_num][ep_key]["urls"].append(url)
+                merged_episodios += 1
+
+    series_list = []
+    for s in series_map.values():
+        temp_list = []
+        for num in sorted(s["temporadas"].keys()):
+            eps = sorted(s["temporadas"][num].values(), key=lambda x: x["numero"])
+            temp_list.append({"numero": num, "titulo": f"Temporada {num}", "episodios": eps})
+        s["temporadas"] = temp_list
+        series_list.append(s)
+
+    seen_urls: set[str] = set()
+    for s in series_list:
+        for t in s["temporadas"]:
+            for ep in t["episodios"]:
+                for u in ep.get("urls") or ([ep["url"]] if ep.get("url") else []):
+                    if u:
+                        seen_urls.add(u.strip())
+
+    def reserve_and_filter(items: list[dict]) -> list[dict]:
+        out = []
+        for it in items:
+            urls = [u.strip() for u in (it.get("urls") or ([it["url"]] if it.get("url") else [])) if u]
+            if urls and all(u in seen_urls for u in urls):
+                continue
+            fresh = [u for u in urls if u not in seen_urls]
+            for u in fresh:
+                seen_urls.add(u)
+            if fresh:
+                it["urls"] = fresh
+                it["url"] = fresh[0]
+            out.append(it)
+        return out
+
+    filmes_final = reserve_and_filter(list(filmes_map.values()))
+    canais_final = reserve_and_filter(list(canais_map.values()))
+
+    atomic_write_json(cfg.out_dir / "canais.json", canais_final)
+    atomic_write_json(cfg.out_dir / "filmes.json", filmes_final)
+    atomic_write_json(cfg.out_dir / "series.json", series_list)
+    atomic_write_json(cfg.out_dir / "revisao.json", revisao_list)
+    if cfg.use_tmdb:
+        atomic_write_json(cfg.cache_path, cache)
+
+    print("=== RELATÓRIO ===")
+    print(f"Canais:  {len(canais_final)} (variantes mescladas em urls[]: {merged_canais})")
+    print(f"Filmes:  {len(filmes_final)} (variantes mescladas em urls[]: {merged_filmes})")
+    print(f"Séries:  {len(series_list)} (episódios mesclados em urls[]: {merged_episodios})")
+    print(f"Revisão: {len(revisao_list)} itens ambíguos em {cfg.out_dir / 'revisao.json'}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Gera os JSONs do catálogo TIKAPLAY a partir de uma lista M3U.")
+    parser.add_argument("--m3u", type=Path, default=DEFAULT_M3U_PATH)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH)
+    parser.add_argument("--no-tmdb", action="store_true")
+    args = parser.parse_args()
+    cfg = CatalogConfig(
+        m3u_path=args.m3u,
+        out_dir=args.out_dir,
+        cache_path=args.cache,
+        use_tmdb=not args.no_tmdb,
+    )
+    build_catalog(cfg)
+
+
+if __name__ == "__main__":
+    main()

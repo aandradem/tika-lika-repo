@@ -1,0 +1,94 @@
+name: Atualizar Catálogo TIKAPLAY
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *" # todo dia às 06:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Baixar M3U (via Secret)
+        env:
+          M3U_URL: ${{ secrets.M3U_FONTE_URL }}
+          M3U_RESERVA_URL: ${{ secrets.M3U_RESERVA_URL }}
+          M3U_USER_AGENT: ${{ secrets.M3U_USER_AGENT }}
+          M3U_REFERER: ${{ secrets.M3U_REFERER }}
+        run: |
+          if [ -z "$M3U_URL" ] && [ -z "$M3U_RESERVA_URL" ]; then
+            echo "Erro: configure ao menos o secret M3U_FONTE_URL."
+            exit 1
+          fi
+
+          mkdir -p data
+          CURL_ARGS=(
+            -fsSL
+            --connect-timeout 10
+            --max-time 45
+            --retry 1
+            --retry-delay 2
+            -A "${M3U_USER_AGENT:-Mozilla/5.0}"
+          )
+          if [ -n "$M3U_REFERER" ]; then
+            CURL_ARGS+=(-e "$M3U_REFERER")
+          fi
+
+          baixou=0
+          for url in "$M3U_URL" "$M3U_RESERVA_URL"; do
+            [ -z "$url" ] && continue
+            if curl "${CURL_ARGS[@]}" "$url" -o data/lista.m3u -w "HTTP=%{http_code} SIZE=%{size_download}\n" && [ -s data/lista.m3u ]; then
+              baixou=1
+              break
+            fi
+            echo "Aviso: falha ou timeout ao baixar a fonte configurada."
+          done
+
+          if [ "$baixou" -ne 1 ]; then
+            echo "Erro: nenhuma fonte M3U respondeu a tempo."
+            exit 1
+          fi
+
+      - name: Gerar JSONs do catálogo
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          if [ -f "scripts/gerar_catalogo.py" ]; then
+            SCRIPT="scripts/gerar_catalogo.py"
+          elif [ -f "gerar_catalogo.py" ]; then
+            SCRIPT="gerar_catalogo.py"
+          else
+            echo "Erro: gerar_catalogo.py não encontrado."
+            ls -la
+            exit 1
+          fi
+
+          if [ -n "$TMDB_API_KEY" ]; then
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json
+          else
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb
+          fi
+
+      - name: Commit das alterações
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/canais.json data/filmes.json data/series.json data/revisao.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: atualiza catalogo"
+            git pull --rebase --autostash origin HEAD
+            git push
+          else
+            echo "Nenhuma alteração no catálogo."
+          fi

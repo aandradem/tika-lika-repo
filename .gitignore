@@ -1,0 +1,16 @@
+# Listas brutas, caches e credenciais
+data/lista.m3u
+data/tmdb_cache.json
+data/streams_report.json
+data/*.tmp
+*.m3u
+*.m3u8
+.env
+
+# Temporários e sistema
+.cache/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+Thumbs.db

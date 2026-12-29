@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tika Play</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="sidebarBackdrop" class="backdrop hidden"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">▶</span>
+      <div>
+        <strong>TIKAPLAY</strong>
+        <small>EXPLORAR</small>
+      </div>
+    </div>
+    <nav id="sidebarNav" class="sidebar-nav"></nav>
+  </aside>
+
+  <div class="layout">
+    <header class="topbar">
+      <button id="btnToggleSidebar" type="button" class="icon-btn" aria-label="Menu">☰</button>
+      <strong class="topbar-brand">TIKAPLAY</strong>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Buscar em todo o catálogo..." autocomplete="off" />
+        <button id="clearSearch" type="button" class="clear-btn hidden" aria-label="Limpar">✕</button>
+      </div>
+      <button id="btnViewToggle" type="button" class="ghost-btn nowrap-btn">☰ Carrossel</button>
+    </header>
+
+    <main class="main">
+      <section id="heroBanner" class="hero hidden">
+        <div id="heroBackdrop" class="hero-backdrop"></div>
+        <div class="hero-content">
+          <span id="heroBadge" class="hero-badge">FILME EM DESTAQUE</span>
+          <h1 id="heroTitle" class="hero-title">Tika Play</h1>
+          <p id="heroMeta" class="hero-meta"></p>
+          <div class="hero-actions">
+            <button id="btnHeroPlay" type="button" class="light-btn">▶ Assistir</button>
+            <button id="btnHeroFav" type="button" class="ghost-btn">+ Na minha lista</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="sectionTitle">Início</h2>
+          <span id="sectionCount" class="section-count">0 títulos</span>
+        </div>
+      </div>
+
+      <div id="shelvesContainer" class="shelves"></div>
+    </main>
+  </div>
+
+  <!-- Player Modal -->
+  <div id="playerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-shell">
+      <div class="player-top">
+        <button id="btnClosePlayer" type="button" class="ghost-btn player-back">&lt; Voltar</button>
+        <div class="player-title-wrap">
+          <strong id="playerTitle">A reproduzir</strong>
+          <span id="playerSourceBadge" class="player-sub">Filme • Principal</span>
+        </div>
+        <div class="player-controls">
+          <button id="btnSources" type="button" class="ghost-btn player-audio-btn">Áudio / Fonte ▾</button>
+          <button id="btnFavModal" type="button" class="ghost-btn" title="Favoritar">★</button>
+          <button id="btnPip" type="button" class="ghost-btn" title="Picture-in-Picture">⧉</button>
+          <button id="btnFullscreen" type="button" class="ghost-btn" title="Ecrã inteiro">⛶</button>
+        </div>
+        <div id="sourcesMenu" class="sources-menu hidden"></div>
+      </div>
+
+      <div id="episodesBar" class="episodes-bar hidden">
+        <select id="seasonSelect" aria-label="Temporada"></select>
+        <select id="episodeSelect" aria-label="Episódio"></select>
+        <button id="btnNextEpisode" type="button" class="ghost-btn">Próximo ⏭</button>
+      </div>
+
+      <div class="video-wrapper">
+        <video id="videoElement" controls playsinline></video>
+        <div id="playerLoader" class="player-loader hidden">
+          <div class="spinner"></div>
+          <span id="loaderMessage">A ligar...</span>
+        </div>
+        <div id="playerToast" class="player-toast hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@latest';document.head.appendChild(s);"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
