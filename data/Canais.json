@@ -1,0 +1,77 @@
+{
+  "atualizado_em": "2026-12-30T00:00:00-03:00",
+  "prateleiras": [
+    {
+      "titulo": "Notícias",
+      "itens": [
+        {
+          "id": "ch-tika-news",
+          "tvg_id": "tika.news.br",
+          "tipo": "canal",
+          "nome": "TIKA News 24h",
+          "grupo": "Abertos & Variedades | Notícias",
+          "qualidade": "FHD",
+          "audio": "PT-BR",
+          "logo": "https://exemplo.com/logos/tika-news.png",
+          "banner": "https://exemplo.com/banners/tika-news.jpg",
+          "sinopse": "Jornalismo ao vivo 24 horas por dia com plantões e análises.",
+          "fontes": [
+            { "nome": "Principal (HLS)", "url": "https://exemplo.com/live/tika-news/playlist.m3u8" },
+            { "nome": "Backup", "url": "https://exemplo.com/live/tika-news-bkp/playlist.m3u8" }
+          ]
+        },
+        {
+          "id": "ch-globo-news",
+          "tvg_id": "globonews.br",
+          "tipo": "canal",
+          "nome": "GloboNews HD",
+          "grupo": "Globo | Notícias",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://exemplo.com/logos/globonews.png",
+          "banner": "https://exemplo.com/banners/globonews.jpg",
+          "sinopse": "Cobertura contínua de política, economia e Brasil.",
+          "fontes": [
+            { "nome": "Principal", "url": "https://exemplo.com/live/globonews/playlist.m3u8" }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "Esportes & PPV",
+      "itens": [
+        {
+          "id": "ch-arena-esportes",
+          "tvg_id": "arena.esportes.br",
+          "tipo": "canal",
+          "nome": "Arena Esportes HD",
+          "grupo": "Esportes & PPV | Futebol",
+          "qualidade": "FHD",
+          "audio": "PT-BR",
+          "logo": "https://exemplo.com/logos/arena-esportes.png",
+          "banner": "https://exemplo.com/banners/arena-esportes.jpg",
+          "sinopse": "Transmissões ao vivo, pré-jogo e replays esportivos.",
+          "fontes": [
+            { "nome": "Principal", "url": "https://exemplo.com/live/arena-esportes/playlist.m3u8" },
+            { "nome": "Alternativa", "url": "https://exemplo.com/live/arena-esportes-2/playlist.m3u8" }
+          ]
+        },
+        {
+          "id": "ch-combate-24h",
+          "tvg_id": "combate.24h.br",
+          "tipo": "canal",
+          "nome": "Combate 24H",
+          "grupo": "24 Horas | Lutas",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://exemplo.com/logos/combate-24h.png",
+          "banner": "https://exemplo.com/banners/combate-24h.jpg",
+          "sinopse": "Eventos clássicos, pesagens e lutas na íntegra.",
+          "fontes": [
+            { "nome": "Principal", "url": "https://exemplo.com/live/combate-24h/playlist.m3u8" }
+          ]
+        }
+      ]
+    }
+  ]
+}
