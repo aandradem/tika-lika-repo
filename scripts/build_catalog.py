@@ -10,8 +10,29 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 DEFAULT_FALLBACK = "./assets/logo-fallback.svg"
-LOGO_KEYS = ("logo", "tvg-logo", "tvg_logo", "poster", "thumb", "icon", "image")
 HTTPS_UPGRADE_ALLOWLIST = {"www.tmsimg.com", "tmsimg.com"}
+
+# Ajuste aqui para a ordem exata das chaves do seu JSON bruto
+DEFAULT_FIELD_ALIASES = {
+    "container_keys": ["items", "channels", "catalog", "entries", "streams", "data"],
+    "id": ["id", "stream_id", "tvg-id", "tvg_id", "tmdb_id", "slug"],
+    "title": ["title", "name", "tvg-name", "tvg_name", "label"],
+    "category": ["category", "category_name", "group", "group-title", "group_title", "genre"],
+    "logo": [
+        "logo",
+        "stream_icon",
+        "tvg-logo",
+        "tvg_logo",
+        "poster",
+        "backdrop",
+        "thumb",
+        "thumbnail",
+        "icon",
+        "image",
+    ],
+    "sources": ["sources", "streams", "urls", "url", "stream_url", "m3u8", "link"],
+    "kind": ["type", "stream_type", "media_type", "kind"],
+}
 
 FALLBACK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="256" height="144" viewBox="0 0 256 144" role="img" aria-label="Sem logo">
   <rect width="256" height="144" rx="16" fill="#141821"/>
@@ -40,6 +61,45 @@ def _is_ip_host(hostname: str | None) -> bool:
         return False
 
 
+def get_by_path(data: dict, path: str):
+    cur = data
+    for part in path.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def pick_field(item: dict, aliases: list[str], default=None):
+    for key in aliases:
+        val = get_by_path(item, key) if "." in key else item.get(key)
+        if val is not None and val != "":
+            return val
+    return default
+
+
+def normalize_sources(raw_sources) -> list[str]:
+    if raw_sources is None:
+        return []
+    if isinstance(raw_sources, str):
+        s = raw_sources.strip()
+        return [s] if s else []
+    if isinstance(raw_sources, list):
+        out = []
+        for entry in raw_sources:
+            if isinstance(entry, str) and entry.strip():
+                out.append(entry.strip())
+            elif isinstance(entry, dict):
+                url = pick_field(entry, ["url", "stream_url", "src", "href", "link"])
+                if isinstance(url, str) and url.strip():
+                    out.append(url.strip())
+        return out
+    if isinstance(raw_sources, dict):
+        url = pick_field(raw_sources, ["url", "stream_url", "src", "href", "link"])
+        return [url.strip()] if isinstance(url, str) and url.strip() else []
+    return []
+
+
 def sanitize_logo_url(url: str | None, fallback: str, allowlist: set[str]) -> tuple[str, str]:
     if not url or not isinstance(url, str):
         return fallback, "replaced"
@@ -61,40 +121,15 @@ def sanitize_logo_url(url: str | None, fallback: str, allowlist: set[str]) -> tu
     return fallback, "replaced"
 
 
-def sanitize_item_logos(item: dict, fallback: str, allowlist: set[str], stats: dict) -> dict:
-    updated = dict(item)
-    for key in LOGO_KEYS:
-        if key in updated and (isinstance(updated[key], str) or updated[key] is None):
-            val, status = sanitize_logo_url(updated[key], fallback, allowlist)
-            stats[status] += 1
-            updated[key] = val
-
-    if not updated.get("logo"):
-        for key in LOGO_KEYS:
-            if key != "logo" and updated.get(key):
-                updated["logo"] = updated[key]
-                break
-        if not updated.get("logo"):
-            updated["logo"] = fallback
-    return updated
-
-
-def extract_items(raw_data) -> list[dict]:
+def extract_items(raw_data, container_keys: list[str]) -> list[dict]:
     if isinstance(raw_data, list):
         return [x for x in raw_data if isinstance(x, dict)]
     if isinstance(raw_data, dict):
-        for key in ("items", "channels", "catalog", "entries", "data"):
-            if isinstance(raw_data.get(key), list):
-                return [x for x in raw_data[key] if isinstance(x, dict)]
+        for key in container_keys:
+            val = get_by_path(raw_data, key) if "." in key else raw_data.get(key)
+            if isinstance(val, list):
+                return [x for x in val if isinstance(x, dict)]
     return []
-
-
-def item_fingerprint(item: dict) -> str:
-    title = slugify(str(item.get("title") or item.get("name") or ""))
-    cat = slugify(str(item.get("category") or item.get("group") or item.get("group-title") or ""))
-    sources = item.get("sources") or item.get("streams") or item.get("url") or ""
-    raw = json.dumps({"t": title, "c": cat, "s": sources}, ensure_ascii=False, sort_keys=True)
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
 
 def ensure_fallback_svg(fallback_path: str) -> None:
@@ -107,14 +142,23 @@ def ensure_fallback_svg(fallback_path: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Saneia logos, deduplica e particiona catálogo JSON.")
+    parser = argparse.ArgumentParser(description="Normaliza, saneia logos e particiona catálogo JSON.")
     parser.add_argument("--input", required=True, help="JSON bruto de entrada.")
     parser.add_argument("--out-dir", required=True, help="Diretório de saída (ex.: ./catalog).")
+    parser.add_argument("--field-map", help="JSON opcional sobrescrevendo aliases de campos.")
     parser.add_argument("--chunk-size", type=int, default=200, help="Itens por parte.")
     parser.add_argument("--fallback", default=DEFAULT_FALLBACK, help="Fallback local/HTTPS de logo.")
     parser.add_argument("--allow-host", action="append", default=[], help="Hosts HTTP permitidos para HTTPS.")
+    parser.add_argument("--keep-raw", action="store_true", help="Mantém campos extras originais no item.")
     parser.add_argument("--create-fallback-svg", action="store_true", help="Cria SVG de fallback se faltar.")
     args = parser.parse_args()
+
+    aliases = {k: list(v) for k, v in DEFAULT_FIELD_ALIASES.items()}
+    if args.field_map:
+        custom = json.loads(Path(args.field_map).read_text(encoding="utf-8"))
+        for k, v in custom.items():
+            if isinstance(v, list):
+                aliases[k] = v
 
     allowlist = set(HTTPS_UPGRADE_ALLOWLIST) | {h.strip().lower() for h in args.allow_host if h.strip()}
     out_dir = Path(args.out_dir)
@@ -123,31 +167,46 @@ def main() -> None:
     if args.create_fallback_svg:
         ensure_fallback_svg(args.fallback)
 
-    with open(args.input, encoding="utf-8") as f:
-        raw_data = json.load(f)
+    raw_data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    items = extract_items(raw_data, aliases["container_keys"])
 
-    items = extract_items(raw_data)
     stats = {"kept_https": 0, "upgraded_http": 0, "replaced": 0, "duplicates_removed": 0}
     seen = set()
     grouped: dict[str, dict] = {}
 
-    for item in items:
-        fp = item_fingerprint(item)
+    for idx, raw_item in enumerate(items):
+        title = str(pick_field(raw_item, aliases["title"], f"Canal {idx + 1}")).strip()
+        category = str(pick_field(raw_item, aliases["category"], "Outros")).strip()
+        raw_logo = pick_field(raw_item, aliases["logo"], "")
+        sources = normalize_sources(pick_field(raw_item, aliases["sources"], []))
+        kind = pick_field(raw_item, aliases["kind"], "live")
+        raw_id = pick_field(raw_item, aliases["id"], None)
+
+        fp_payload = {"t": slugify(title), "c": slugify(category), "s": sources}
+        fp = hashlib.sha1(json.dumps(fp_payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         if fp in seen:
             stats["duplicates_removed"] += 1
             continue
         seen.add(fp)
 
-        clean_item = sanitize_item_logos(item, args.fallback, allowlist, stats)
-        category_name = (
-            clean_item.get("category")
-            or clean_item.get("group")
-            or clean_item.get("group-title")
-            or "Outros"
-        )
-        cat_slug = slugify(str(category_name))
-        grouped.setdefault(cat_slug, {"id": cat_slug, "name": str(category_name), "items": []})
-        grouped[cat_slug]["items"].append(clean_item)
+        logo_url, status = sanitize_logo_url(raw_logo if isinstance(raw_logo, str) else None, args.fallback, allowlist)
+        stats[status] += 1
+
+        cat_slug = slugify(category)
+        item_out = {
+            "id": str(raw_id) if raw_id is not None else fp[:12],
+            "title": title,
+            "category": category,
+            "category_id": cat_slug,
+            "kind": str(kind),
+            "logo": logo_url,
+            "sources": sources,
+        }
+        if args.keep_raw:
+            item_out["raw"] = raw_item
+
+        grouped.setdefault(cat_slug, {"id": cat_slug, "name": category, "items": []})
+        grouped[cat_slug]["items"].append(item_out)
 
     chunk_size = max(1, args.chunk_size)
     index_categories = []
