@@ -1,130 +1,1143 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tika Play</title>
-  <link rel="stylesheet" href="./style.css" />
+  <title>TIKAPLAY — IPTV &amp; VOD</title>
+
+  <!-- Fontes e Ícones -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet" />
+
+  <!-- HLS.js para reprodução de streams .m3u8 -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#111318',
+            sidebar: '#191c20',
+            card: '#1d2024',
+            cardHover: '#262930',
+            accent: '#e50914',
+            accentHover: '#c40812',
+            gold: '#e9c25e',
+            textMain: '#e8e8ee',
+            textMuted: '#a2a4b0',
+            borderSubtle: '#2c3038'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #111318;
+      color: #e8e8ee;
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .carousel-row {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      scroll-snap-type: x mandatory;
+    }
+    .carousel-row > article {
+      flex: 0 0 270px;
+      scroll-snap-align: start;
+    }
+    .carousel-row.poster-row > article {
+      flex: 0 0 175px;
+    }
+    @media (min-width: 640px) {
+      .carousel-row > article {
+        flex: 0 0 290px;
+      }
+      .carousel-row.poster-row > article {
+        flex: 0 0 190px;
+      }
+    }
+  </style>
 </head>
-<body>
-  <div id="sidebarBackdrop" class="backdrop hidden"></div>
+<body class="bg-bg text-textMain antialiased overflow-x-hidden">
+  <!-- Backdrop Mobile da Sidebar -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm hidden lg:hidden"></div>
 
-  <aside id="sidebar" class="sidebar">
-    <div class="brand">
-      <span class="brand-mark">▶</span>
+  <div class="flex min-h-screen w-full">
+    <!-- Sidebar Esquerda Recolhível -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-sidebar border-r border-borderSubtle flex flex-col justify-between px-4 py-5 transition-transform duration-300 ease-in-out overflow-y-auto no-scrollbar">
       <div>
-        <strong>TIKAPLAY</strong>
-        <small>EXPLORAR</small>
-      </div>
-    </div>
-    <nav id="sidebarNav" class="sidebar-nav"></nav>
-  </aside>
-
-  <div class="layout">
-    <header class="topbar">
-      <button id="btnToggleSidebar" type="button" class="icon-btn" aria-label="Menu">☰</button>
-      <strong class="topbar-brand">TIKAPLAY</strong>
-      <div class="search-wrap">
-        <input id="searchInput" type="search" placeholder="Buscar em todo o catálogo..." autocomplete="off" />
-        <button id="clearSearch" type="button" class="clear-btn hidden" aria-label="Limpar">✕</button>
-      </div>
-      <button id="btnViewToggle" type="button" class="ghost-btn nowrap-btn">☰ Carrossel</button>
-    </header>
-
-    <main class="main">
-      <section id="heroBanner" class="hero hidden">
-        <div id="heroBackdrop" class="hero-backdrop"></div>
-        <div class="hero-content">
-          <span id="heroBadge" class="hero-badge">FILME EM DESTAQUE</span>
-          <h1 id="heroTitle" class="hero-title">Tika Play</h1>
-          <p id="heroMeta" class="hero-meta"></p>
-          <div class="hero-actions">
-            <button id="btnHeroPlay" type="button" class="light-btn">▶ Assistir</button>
-            <button id="btnHeroFav" type="button" class="ghost-btn">+ Na minha lista</button>
-          </div>
+        <!-- Logo TIKAPLAY -->
+        <div class="flex items-center justify-between gap-2 px-1 mb-6">
+          <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left focus:outline-none">
+            <div class="w-9 h-9 rounded-lg bg-accent flex items-center justify-center text-white shadow-md shrink-0">
+              <span class="material-symbols-outlined icon-filled text-[22px]">play_arrow</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display font-bold text-lg text-textMain leading-none tracking-tight">TIKAPLAY</span>
+              <span class="text-[10px] font-semibold tracking-widest text-textMuted mt-1">IPTV &amp; VOD</span>
+            </div>
+          </button>
+          <button id="sidebar-close-btn" type="button" aria-label="Recolher menu" class="w-8 h-8 rounded-lg hover:bg-cardHover text-textMuted hover:text-textMain flex items-center justify-center transition-colors lg:hidden">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
         </div>
-      </section>
 
-      <div class="section-head">
-        <div class="section-title-group">
-          <h2 id="sectionTitle">Início</h2>
-          <span id="sectionCount" class="section-count">0 títulos</span>
-        </div>
+        <!-- Navegação Principal + Subcategorias em Acordeão -->
+        <nav id="sidebar-nav" aria-label="Navegação principal" class="flex flex-col gap-1.5"></nav>
       </div>
 
-      <div id="shelvesContainer" class="shelves"></div>
-      <div class="load-more-wrap">
-        <button id="btnLoadMorePart" type="button" class="ghost-btn hidden">Carregar mais títulos</button>
+      <!-- Rodapé limpo -->
+      <div class="pt-4 mt-6 border-t border-borderSubtle/70 px-2">
+        <p id="catalog-source-label" class="text-[11px] text-textMuted/70 leading-relaxed">
+          Catálogo atualizado<br />Favoritos salvos localmente
+        </p>
       </div>
-    </main>
-  </div>
+    </aside>
 
-  <!-- Modal de Detalhes (Filmes / Séries / Ficha Técnica) -->
-  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="detail-shell">
-      <div class="detail-hero">
-        <div id="detailBackdrop" class="detail-backdrop"></div>
-        <button id="btnCloseDetail" type="button" class="ghost-btn detail-close">✕ Fechar</button>
-      </div>
-      <div class="detail-body">
-        <div class="detail-main">
-          <h2 id="detailTitle">Título</h2>
-          <div id="detailBadges" class="detail-badges"></div>
-          <p id="detailSynopsis" class="detail-synopsis"></p>
-          <dl id="detailSpecs" class="detail-specs"></dl>
-          <div class="hero-actions">
-            <button id="btnDetailPlay" type="button" class="light-btn">▶ Assistir</button>
-            <button id="btnDetailFav" type="button" class="ghost-btn">+ Na minha lista</button>
-          </div>
-        </div>
-        <div id="detailEpisodes" class="detail-episodes hidden">
-          <h3>Temporadas e episódios</h3>
-          <div class="episodes-bar">
-            <select id="detailSeasonSelect" aria-label="Temporada"></select>
-            <select id="detailEpisodeSelect" aria-label="Episódio"></select>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    <!-- Área Principal -->
+    <div id="main-wrapper" class="flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out lg:ml-64">
+      <!-- Topbar Fixa -->
+      <header class="sticky top-0 z-20 w-full bg-bg/95 backdrop-blur-md border-b border-borderSubtle/60 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-4">
+        <!-- Botão Hambúrguer -->
+        <button id="sidebar-toggle-btn" type="button" aria-label="Alternar menu lateral" class="w-10 h-10 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-textMain flex items-center justify-center shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
 
-  <!-- Player Modal -->
-  <div id="playerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
-    <div class="player-shell">
-      <div class="player-top">
-        <button id="btnClosePlayer" type="button" class="ghost-btn player-back">&lt; Voltar</button>
-        <div class="player-title-wrap">
-          <strong id="playerTitle">A reproduzir</strong>
-          <span id="playerSourceBadge" class="player-sub">Filme • Principal</span>
-          <span id="playerEpgInfo" class="player-epg hidden"></span>
+        <!-- Barra de Busca -->
+        <div class="relative flex-1 max-w-xl">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-textMuted text-[20px] pointer-events-none">search</span>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar em todo o catálogo..."
+            class="w-full bg-card border border-borderSubtle rounded-full pl-11 pr-10 py-2 text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            aria-label="Limpar busca"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-cardHover text-textMuted hover:text-textMain flex items-center justify-center transition-colors"
+          >
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
         </div>
-        <div class="player-controls">
-          <button id="btnSources" type="button" class="ghost-btn player-audio-btn">Áudio / Fonte ▾</button>
-          <button id="btnFavModal" type="button" class="ghost-btn" title="Favoritar">★</button>
-          <button id="btnPip" type="button" class="ghost-btn" title="Picture-in-Picture">⧉</button>
-          <button id="btnFullscreen" type="button" class="ghost-btn" title="Ecrã inteiro">⛶</button>
-        </div>
-        <div id="sourcesMenu" class="sources-menu hidden"></div>
-      </div>
 
-      <div id="episodesBar" class="episodes-bar hidden">
-        <select id="seasonSelect" aria-label="Temporada"></select>
-        <select id="episodeSelect" aria-label="Episódio"></select>
-        <button id="btnNextEpisode" type="button" class="ghost-btn">Próximo ⏭</button>
-      </div>
-
-      <div class="video-wrapper">
-        <video id="videoElement" controls playsinline></video>
-        <div id="playerLoader" class="player-loader hidden">
-          <div class="spinner"></div>
-          <span id="loaderMessage">A ligar...</span>
+        <!-- Alternância Carrossel / Grade -->
+        <div class="flex items-center gap-1 bg-card p-1 rounded-full border border-borderSubtle shrink-0">
+          <button id="view-carousel-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-white text-xs font-semibold transition-all">
+            <span class="material-symbols-outlined text-[16px]">view_carousel</span>
+            <span class="hidden sm:inline">Carrossel</span>
+          </button>
+          <button id="view-grid-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-textMuted hover:text-textMain text-xs font-semibold transition-all">
+            <span class="material-symbols-outlined text-[16px]">grid_view</span>
+            <span class="hidden sm:inline">Grade</span>
+          </button>
         </div>
-        <div id="playerToast" class="player-toast hidden"></div>
+      </header>
+
+      <!-- Conteúdo Dinâmico -->
+      <main id="main-content" class="px-4 sm:px-6 py-5 space-y-8 flex-1"></main>
+
+      <!-- Paginação (para catálogos particionados) -->
+      <div id="load-more-wrap" class="hidden px-4 sm:px-6 pb-8 flex justify-center">
+        <button id="btn-load-more" type="button" class="px-6 py-2.5 rounded-full bg-card hover:bg-cardHover border border-borderSubtle text-textMain text-sm font-semibold transition-colors">
+          Carregar mais títulos
+        </button>
       </div>
     </div>
   </div>
 
-  <script src="./vendor/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@latest';document.head.appendChild(s);"></script>
-  <script src="./app.js"></script>
+  <!-- Modal do Player (HLS.js + Vídeo Nativo + EPG + Temporadas) -->
+  <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+    <div class="relative w-full max-w-4xl bg-card rounded-2xl overflow-hidden border border-borderSubtle shadow-2xl max-h-[92vh] flex flex-col">
+      <!-- Área do Vídeo -->
+      <div id="player-screen" class="relative aspect-video w-full shrink-0 overflow-hidden bg-black flex items-center justify-center">
+        <video id="video-element" class="w-full h-full object-contain bg-black" controls playsinline></video>
+
+        <!-- Fundo fallback quando não há stream reproduzível -->
+        <div id="player-fallback-bg" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-black/90 z-10">
+          <span class="material-symbols-outlined text-[48px] text-accent">tv_off</span>
+          <p id="player-fallback-msg" class="text-sm text-textMain font-medium">Nenhuma fonte de vídeo disponível para este título.</p>
+        </div>
+
+        <!-- Loader -->
+        <div id="player-loader" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70 z-10 pointer-events-none">
+          <span class="w-8 h-8 rounded-full border-2 border-white/25 border-t-accent animate-spin"></span>
+          <span id="player-loader-msg" class="text-xs text-white/90">Carregando stream...</span>
+        </div>
+
+        <!-- Botão Fechar -->
+        <button id="close-player-btn" type="button" aria-label="Fechar player" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 rounded-full bg-black/70 hover:bg-accent text-white flex items-center justify-center border border-white/15 transition-colors z-20">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+
+        <!-- Badge AO VIVO -->
+        <div id="player-live-badge" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 px-3 py-1 rounded-full bg-accent text-white text-[11px] font-bold tracking-wider flex items-center gap-1.5 z-20 pointer-events-none">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          AO VIVO
+        </div>
+      </div>
+
+      <!-- Barra de Temporadas / Episódios (Séries) + Troca de Fonte -->
+      <div id="player-controls-bar" class="hidden px-4 sm:px-6 py-2.5 bg-sidebar border-b border-borderSubtle flex flex-wrap items-center gap-2">
+        <select id="season-select" class="hidden bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-textMain focus:outline-none focus:border-accent"></select>
+        <select id="episode-select" class="hidden bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-textMain focus:outline-none focus:border-accent"></select>
+        <button id="next-episode-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-cardHover hover:bg-accent text-xs font-semibold text-textMain transition-colors">Próximo episódio</button>
+        <div id="source-wrap" class="ml-auto flex items-center gap-2 hidden">
+          <span class="text-[11px] text-textMuted">Fonte:</span>
+          <select id="source-select" class="bg-card border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-textMain focus:outline-none focus:border-accent"></select>
+        </div>
+      </div>
+
+      <!-- Detalhes: Sinopse / Metadados / EPG -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <h3 id="player-title" class="font-display font-bold text-lg sm:text-2xl text-textMain"></h3>
+            <p id="player-subtitle" class="text-xs sm:text-sm text-textMuted"></p>
+            <div id="player-meta" class="flex flex-wrap items-center gap-2 text-xs text-textMuted"></div>
+            <p id="player-desc" class="text-sm text-textMuted leading-relaxed"></p>
+          </div>
+          <button id="player-fav-btn" type="button" class="shrink-0 flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-cardHover hover:bg-borderSubtle text-sm font-medium border border-borderSubtle transition-colors">
+            <span id="player-fav-icon" class="material-symbols-outlined text-[18px]">star</span>
+            <span id="player-fav-text">Favoritar</span>
+          </button>
+        </div>
+
+        <!-- Grade EPG (Canais ao Vivo) -->
+        <div id="player-epg-section" class="hidden pt-4 border-t border-borderSubtle space-y-3">
+          <div class="flex items-center gap-2 text-textMain">
+            <span class="material-symbols-outlined text-accent text-[20px]">calendar_clock</span>
+            <h4 class="font-display font-semibold text-sm uppercase tracking-wide">Programação (EPG)</h4>
+          </div>
+          <div id="player-epg-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-cardHover border border-borderSubtle text-textMain text-sm font-medium shadow-2xl items-center gap-2">
+    <span class="material-symbols-outlined text-gold icon-filled text-[18px]">star</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ============================================================
+      // ENDPOINTS DO CATÁLOGO (Local + Fallback Manifest Remoto)
+      // ============================================================
+      const TAB_ENDPOINTS = {
+        home: './data/home.json',
+        canais: './data/canais.json',
+        filmes: './data/filmes/index.json',
+        series: './data/series/index.json'
+      };
+      const FALLBACK_ENDPOINTS = {
+        filmes: './data/filmes.json',
+        series: './data/series.json'
+      };
+      const REMOTE_MANIFEST_URL = 'https://raw.githubusercontent.com/aandradem/catalogo/refs/heads/gh-pages/ssiptv/manifest.json';
+      const STORAGE_KEY = 'tikaplay_favorites_v1';
+
+      const NAV_META = [
+        { id: 'inicio', label: 'Início', icon: 'home' },
+        { id: 'canais', label: 'Canais', icon: 'live_tv' },
+        { id: 'filmes', label: 'Filmes', icon: 'movie' },
+        { id: 'series', label: 'Séries', icon: 'tv' },
+        { id: 'lista', label: 'Minha lista', icon: 'bookmark' }
+      ];
+
+      // Normalização semântica das categorias do manifest.json
+      const CATEGORY_RULES = [
+        { root: '24 Horas', match: /^(24h|24\s*horas)\b/i },
+        { root: 'Globo', match: /^globo\b/i },
+        { root: 'Portugal', match: /^portugal\b/i },
+        { root: 'Esportes & PPV', match: /\b(espn|sportv|sportynet|premiere|combate|ufc|nba|max.*tnt|goat|cazetv|esportes|eventos do dia)\b/i },
+        { root: 'Canais Premium', match: /\b(telecine|hbo|disney|prime video|paramount)\b/i },
+        { root: 'Abertos & Variedades', match: /\b(canais|band|record|sbt|noticias|notícias|variedades|infantil|documentarios|documentários|musica|música|religiosos|radios|rádios)\b/i }
+      ];
+
+      const GRADIENTS = [
+        'linear-gradient(135deg, #2b060b 0%, #5c0c14 45%, #111318 100%)',
+        'linear-gradient(135deg, #1b2432 0%, #4b1219 100%)',
+        'linear-gradient(135deg, #0d2b1f 0%, #143d2c 50%, #111318 100%)',
+        'linear-gradient(135deg, #2d1b36 0%, #4e101c 100%)',
+        'linear-gradient(135deg, #0b2436 0%, #10455b 50%, #111318 100%)',
+        'linear-gradient(135deg, #131c2b 0%, #52101a 100%)'
+      ];
+
+      function cleanLabel(text) {
+        return String(text || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .replace(/^documentário$/i, 'Documentários')
+          .replace(/^variados$/i, 'Variedades');
+      }
+
+      function splitCategory(rawGroup, fallback) {
+        const base = cleanLabel(rawGroup);
+        if (!base) return { category: fallback, subcategory: 'Geral' };
+        const parts = base
+          .split(/\s*(?:\||\/|::|•|—|–)\s*/)
+          .map(cleanLabel)
+          .filter(Boolean)
+          .filter((p, i, arr) => i === 0 || p.toLowerCase() !== arr[i - 1].toLowerCase());
+        if (parts.length >= 2) return { category: parts[0], subcategory: parts.slice(1).join(' · ') };
+        const single = parts[0];
+        for (const rule of CATEGORY_RULES) {
+          if (rule.match.test(single)) {
+            const sub = cleanLabel(single.replace(rule.match, '').replace(/^[\s|:-]+/, ''));
+            return { category: rule.root, subcategory: sub || single };
+          }
+        }
+        return { category: single, subcategory: 'Geral' };
+      }
+
+      function sanitizeUrl(url) {
+        const u = String(url || '').trim();
+        if (!u || /exemplo\.com/i.test(u)) return '';
+        if (u.startsWith('.http://') || u.startsWith('.https://')) return u.slice(1);
+        return u;
+      }
+
+      const isPlayable = (u) => /^(https?:\/\/|\.{0,2}\/)/i.test(u);
+
+      function normalizeSources(item) {
+        const raw = Array.isArray(item.fontes) && item.fontes.length
+          ? item.fontes
+          : Array.isArray(item.urls) && item.urls.length
+            ? item.urls.map((url, i) => ({ nome: `Fonte ${i + 1}`, url }))
+            : item.url
+              ? [{ nome: 'Principal', url: item.url }]
+              : [];
+        return raw
+          .map((f, i) => ({ nome: f?.nome || `Fonte ${i + 1}`, url: sanitizeUrl(typeof f === 'string' ? f : f?.url) }))
+          .filter((f) => isPlayable(f.url));
+      }
+
+      function normalizeSeasons(item) {
+        if (!Array.isArray(item.temporadas)) return [];
+        return item.temporadas.map((t, sIdx) => ({
+          nome: t.nome || t.titulo || `Temporada ${t.numero || sIdx + 1}`,
+          episodios: (t.episodios || [])
+            .filter((ep) => ep && (Array.isArray(ep.fontes) || Array.isArray(ep.urls) || ep.url))
+            .map((ep, eIdx) => ({
+              titulo: ep.titulo || ep.nome || `Episódio ${eIdx + 1}`,
+              fontes: normalizeSources(ep)
+            }))
+        }));
+      }
+
+      function normalizeItems(rawItems, type) {
+        if (!Array.isArray(rawItems)) return [];
+        const fallback = type === 'canais' ? 'Canais' : type === 'filmes' ? 'Filmes' : 'Séries';
+        return rawItems.map((item, idx) => {
+          const seasons = normalizeSeasons(item);
+          const itemType = item.tipo === 'canal' ? 'canais' : item.tipo === 'filme' ? 'filmes' : item.tipo === 'serie' ? 'series' : (seasons.length ? 'series' : type);
+          const { category, subcategory } = splitCategory(item.grupo || item.categoria, fallback);
+          return {
+            id: item.id || `${itemType}-${idx}`,
+            tvg_id: item.tvg_id || '',
+            type: itemType,
+            isLive: itemType === 'canais',
+            title: item.nome || item.titulo || item.serie || 'Sem título',
+            category,
+            subcategory,
+            year: item.ano || '',
+            duration: item.ficha_tecnica?.duracao || '',
+            rating: item.qualidade || '',
+            audio: item.audio || '',
+            logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
+            banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
+            gradient: GRADIENTS[idx % GRADIENTS.length],
+            accentGlyph: itemType === 'canais' ? 'live_tv' : itemType === 'series' ? 'tv' : 'movie',
+            synopsis: item.sinopse || item.descricao || '',
+            progress: 0,
+            fontes: normalizeSources(item),
+            temporadas: seasons
+          };
+        });
+      }
+
+      // ============================================================
+      // ESTADO
+      // ============================================================
+      let savedFavs = [];
+      try {
+        savedFavs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(savedFavs)) savedFavs = [];
+      } catch { savedFavs = []; }
+
+      const state = {
+        activeTab: 'inicio',
+        activeSubcategory: 'Todos',
+        viewMode: 'carousel',
+        sidebarOpen: window.innerWidth >= 1024,
+        searchQuery: '',
+        favorites: new Set(savedFavs),
+        catalog: { canais: [], filmes: [], series: [] },
+        partition: { filmes: null, series: null },
+        epgMap: {},
+        remoteManifest: null,
+        playerItem: null,
+        playerSources: [],
+        playerSourceIndex: 0,
+        playerSeasons: [],
+        playerSeasonIndex: 0,
+        playerEpisodeIndex: 0,
+        hls: null,
+        toastTimer: null
+      };
+
+      const saveFavorites = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.favorites])); } catch {}
+      };
+
+      // Elementos DOM
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebarNav = document.getElementById('sidebar-nav');
+      const mainWrapper = document.getElementById('main-wrapper');
+      const mainContent = document.getElementById('main-content');
+      const loadMoreWrap = document.getElementById('load-more-wrap');
+      const btnLoadMore = document.getElementById('btn-load-more');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const viewCarouselBtn = document.getElementById('view-carousel-btn');
+      const viewGridBtn = document.getElementById('view-grid-btn');
+      const playerModal = document.getElementById('player-modal');
+      const videoEl = document.getElementById('video-element');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const catalogSourceLabel = document.getElementById('catalog-source-label');
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2400);
+      }
+
+      async function fetchJson(url) {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+
+      // ============================================================
+      // CARREGAMENTO DO CATÁLOGO REAL
+      // ============================================================
+      async function loadInitialCatalog() {
+        mainContent.innerHTML = `<div class="py-16 text-center text-textMuted text-sm">Carregando catálogo...</div>`;
+        let usedRemote = false;
+
+        // 1. EPG (opcional)
+        fetchJson('./data/epg.json').then((d) => { state.epgMap = d || {}; }).catch(() => {});
+
+        // 2. Canais
+        try {
+          const data = await fetchJson(TAB_ENDPOINTS.canais);
+          const raw = Array.isArray(data.prateleiras) ? data.prateleiras.flatMap((s) => s.itens || []) : data;
+          state.catalog.canais = normalizeItems(raw, 'canais');
+        } catch {
+          usedRemote = true;
+        }
+
+        // 3. Filmes
+        try {
+          const idx = await fetchJson(TAB_ENDPOINTS.filmes);
+          state.partition.filmes = { parts: idx.parts || [], nextIdx: 0, total: idx.total || 0 };
+          await loadMorePartition('filmes');
+        } catch {
+          try {
+            const raw = await fetchJson(FALLBACK_ENDPOINTS.filmes);
+            state.catalog.filmes = normalizeItems(raw, 'filmes');
+          } catch { usedRemote = true; }
+        }
+
+        // 4. Séries
+        try {
+          const idx = await fetchJson(TAB_ENDPOINTS.series);
+          state.partition.series = { parts: idx.parts || [], nextIdx: 0, total: idx.total || 0 };
+          await loadMorePartition('series');
+        } catch {
+          try {
+            const raw = await fetchJson(FALLBACK_ENDPOINTS.series);
+            state.catalog.series = normalizeItems(raw, 'series');
+          } catch { usedRemote = true; }
+        }
+
+        // 5. Fallback para o manifest.json remoto caso os JSONs locais não existam
+        if (usedRemote && !state.catalog.canais.length && !state.catalog.filmes.length && !state.catalog.series.length) {
+          try {
+            const m = await fetchJson(REMOTE_MANIFEST_URL);
+            state.remoteManifest = m;
+            if (Array.isArray(m?.secoes?.streams)) {
+              state.catalog.canais = m.secoes.streams.map((s, i) => ({
+                id: `ch-rem-${i}`,
+                type: 'canais',
+                isLive: true,
+                title: s.categoria,
+                ...splitCategory(s.categoria, 'Canais'),
+                gradient: GRADIENTS[i % GRADIENTS.length],
+                accentGlyph: 'live_tv',
+                synopsis: `${s.quantidade || 0} canais nesta categoria (manifest remoto).`,
+                fontes: [],
+                temporadas: []
+              }));
+            }
+            if (Array.isArray(m?.secoes?.filmes)) {
+              state.catalog.filmes = m.secoes.filmes.map((s, i) => ({
+                id: `mov-rem-${i}`,
+                type: 'filmes',
+                isLive: false,
+                title: s.categoria,
+                ...splitCategory(s.categoria, 'Filmes'),
+                gradient: GRADIENTS[i % GRADIENTS.length],
+                accentGlyph: 'movie',
+                synopsis: `${s.quantidade || 0} filmes nesta categoria (manifest remoto).`,
+                fontes: [],
+                temporadas: []
+              }));
+            }
+            if (Array.isArray(m?.secoes?.series)) {
+              state.catalog.series = m.secoes.series.slice(0, 120).map((s, i) => ({
+                id: `ser-rem-${i}`,
+                type: 'series',
+                isLive: false,
+                title: s.serie || s.categoria,
+                ...splitCategory(s.categoria, 'Séries'),
+                gradient: GRADIENTS[i % GRADIENTS.length],
+                accentGlyph: 'tv',
+                synopsis: `${s.quantidade || 0} episódios (manifest remoto).`,
+                fontes: [],
+                temporadas: []
+              }));
+            }
+            catalogSourceLabel.innerHTML = 'Fonte: manifest.json remoto<br />Favoritos salvos localmente';
+          } catch {
+            catalogSourceLabel.innerHTML = 'Catálogo offline<br />Verifique os arquivos em ./data/';
+          }
+        }
+
+        renderSidebar();
+        renderMain();
+      }
+
+      async function loadMorePartition(type) {
+        const p = state.partition[type];
+        if (!p || p.nextIdx >= p.parts.length) return;
+        const partUrl = p.parts[p.nextIdx++];
+        const partItems = await fetchJson(partUrl);
+        state.catalog[type].push(...normalizeItems(partItems, type));
+      }
+
+      const allItems = () => [...state.catalog.canais, ...state.catalog.filmes, ...state.catalog.series];
+
+      function getSubcategoriesForTab(tabId) {
+        if (tabId === 'inicio') return [];
+        if (tabId === 'lista') return ['Todos', 'Canais', 'Filmes', 'Séries'];
+        const set = new Set();
+        (state.catalog[tabId] || []).forEach((i) => set.add(i.category));
+        return [...set].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      }
+
+      function getCountForTab(tabId) {
+        if (tabId === 'inicio') return allItems().length;
+        if (tabId === 'lista') return allItems().filter((i) => state.favorites.has(i.id)).length;
+        return (state.catalog[tabId] || []).length;
+      }
+
+      // ============================================================
+      // SIDEBAR (com acordeão de subcategorias vinculadas)
+      // ============================================================
+      function updateSidebarUI() {
+        if (state.sidebarOpen) {
+          sidebar.classList.remove('-translate-x-full');
+          sidebar.classList.add('translate-x-0');
+          if (window.innerWidth < 1024) sidebarBackdrop.classList.remove('hidden');
+          else { sidebarBackdrop.classList.add('hidden'); mainWrapper.classList.add('lg:ml-64'); }
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          sidebar.classList.remove('translate-x-0');
+          sidebarBackdrop.classList.add('hidden');
+          mainWrapper.classList.remove('lg:ml-64');
+        }
+      }
+
+      function toggleSidebar(force) {
+        state.sidebarOpen = typeof force === 'boolean' ? force : !state.sidebarOpen;
+        updateSidebarUI();
+      }
+
+      function renderSidebar() {
+        sidebarNav.innerHTML = NAV_META.map((item) => {
+          const isActive = state.activeTab === item.id;
+          const count = getCountForTab(item.id);
+          const subs = getSubcategoriesForTab(item.id);
+          const showSubs = isActive && subs.length > 0;
+
+          const subHtml = showSubs
+            ? `<div class="flex flex-col gap-0.5 pl-10 pr-2 py-1 max-h-60 overflow-y-auto no-scrollbar">
+                ${(item.id === 'lista' ? subs : ['Todos', ...subs]).map((sub) => {
+                  const subActive = state.activeSubcategory === sub;
+                  return `<button type="button" data-sub="${sub}" data-tab="${item.id}" class="sidebar-sub-btn text-left text-xs px-2.5 py-1.5 rounded-md transition-colors truncate ${subActive ? 'text-accent font-semibold bg-accent/10' : 'text-textMuted hover:text-textMain hover:bg-cardHover'}">${sub}</button>`;
+                }).join('')}
+              </div>`
+            : '';
+
+          return `
+            <div class="flex flex-col">
+              <button type="button" data-tab="${item.id}" class="sidebar-main-btn flex items-center justify-between px-3 py-2.5 rounded-lg transition-all w-full text-left ${isActive ? 'bg-accent text-white font-semibold shadow-sm' : 'text-textMuted hover:bg-cardHover hover:text-textMain'}">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="material-symbols-outlined ${isActive ? 'icon-filled' : ''} text-[20px] shrink-0">${item.icon}</span>
+                  <span class="text-sm truncate">${item.label}</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isActive ? 'bg-black/25 text-white' : 'bg-card text-textMuted'}">${count}</span>
+              </button>
+              ${subHtml}
+            </div>
+          `;
+        }).join('');
+
+        sidebarNav.querySelectorAll('.sidebar-main-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.getAttribute('data-tab');
+            state.activeSubcategory = 'Todos';
+            renderSidebar();
+            renderMain();
+            if (window.innerWidth < 1024 && state.activeTab === 'inicio') toggleSidebar(false);
+          });
+        });
+
+        sidebarNav.querySelectorAll('.sidebar-sub-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.getAttribute('data-tab');
+            state.activeSubcategory = btn.getAttribute('data-sub');
+            renderSidebar();
+            renderMain();
+            if (window.innerWidth < 1024) toggleSidebar(false);
+          });
+        });
+      }
+
+      // ============================================================
+      // CARDS & PRATELEIRAS
+      // ============================================================
+      function getEpgNow(item) {
+        if (!item?.tvg_id || !state.epgMap) return null;
+        return state.epgMap[item.tvg_id] || null;
+      }
+
+      function createCardHTML(item, isPoster) {
+        const isFav = state.favorites.has(item.id);
+        const aspectClass = isPoster ? 'aspect-[2/3]' : 'aspect-video';
+        const epg = item.isLive ? getEpgNow(item) : null;
+        const subtitle = epg?.atual?.titulo
+          ? `Agora: ${epg.atual.titulo}`
+          : `${item.category}${item.year ? ' • ' + item.year : ''}`;
+
+        const thumbHtml = item.logo
+          ? `<img src="${item.logo}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+          : `<span class="material-symbols-outlined text-white/15 text-[64px] group-hover:scale-110 transition-transform duration-300">${item.accentGlyph || 'movie'}</span>`;
+
+        const liveBadge = item.isLive
+          ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-accent text-white text-[10px] font-bold tracking-wider flex items-center gap-1">
+               <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>AO VIVO
+             </span>`
+          : '';
+
+        return `
+          <article data-open-id="${item.id}" class="card-item group bg-card hover:bg-cardHover rounded-xl overflow-hidden border border-borderSubtle hover:border-textMuted/40 transition-all cursor-pointer flex flex-col">
+            <div class="relative ${aspectClass} w-full overflow-hidden flex items-center justify-center" style="background: ${item.gradient};">
+              ${thumbHtml}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+              ${liveBadge}
+              <button
+                type="button"
+                data-fav-id="${item.id}"
+                aria-label="Favoritar ${item.title}"
+                class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 flex items-center justify-center transition-colors z-10 ${isFav ? 'text-gold' : 'text-white/75 hover:text-gold'}"
+              >
+                <span class="material-symbols-outlined ${isFav ? 'icon-filled' : ''} text-[18px]">star</span>
+              </button>
+              <div class="absolute bottom-2.5 left-2.5 right-2.5">
+                <span class="inline-block px-2 py-0.5 rounded bg-black/50 text-[10px] font-medium text-white/90 truncate max-w-full">${item.subcategory !== 'Geral' ? item.subcategory : item.category}</span>
+              </div>
+            </div>
+            <div class="p-3 flex flex-col gap-0.5 min-w-0">
+              <h4 class="font-semibold text-sm text-textMain truncate">${item.title}</h4>
+              <p class="text-xs text-textMuted truncate">${subtitle}</p>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderShelf(title, items, isPoster) {
+        if (!items.length) return '';
+        const containerClass = state.viewMode === 'carousel'
+          ? `carousel-row no-scrollbar ${isPoster ? 'poster-row' : ''}`
+          : isPoster
+            ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+
+        return `
+          <section class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm sm:text-base tracking-wide text-textMain uppercase">${title}</h3>
+              <span class="text-xs text-textMuted">${items.length} ${items.length === 1 ? 'item' : 'itens'}</span>
+            </div>
+            <div class="${containerClass}">
+              ${items.slice(0, 36).map((i) => createCardHTML(i, isPoster)).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      function bindCardEvents() {
+        mainContent.querySelectorAll('.card-item').forEach((card) => {
+          card.addEventListener('click', () => openPlayer(card.getAttribute('data-open-id')));
+        });
+        mainContent.querySelectorAll('.fav-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.getAttribute('data-fav-id'));
+          });
+        });
+        mainContent.querySelectorAll('.chip-sub-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeSubcategory = btn.getAttribute('data-sub');
+            renderSidebar();
+            renderMain();
+          });
+        });
+        document.getElementById('hero-watch-btn')?.addEventListener('click', (e) => openPlayer(e.currentTarget.getAttribute('data-id')));
+        document.getElementById('hero-fav-btn')?.addEventListener('click', (e) => toggleFavorite(e.currentTarget.getAttribute('data-id')));
+      }
+
+      function renderMain() {
+        const q = state.searchQuery.trim().toLowerCase();
+        loadMoreWrap.classList.add('hidden');
+
+        // Busca Global
+        if (q) {
+          const results = allItems().filter((i) =>
+            i.title.toLowerCase().includes(q)
+            || i.category.toLowerCase().includes(q)
+            || i.subcategory.toLowerCase().includes(q)
+            || (i.synopsis || '').toLowerCase().includes(q)
+          );
+          mainContent.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="font-display font-bold text-xl text-textMain">Resultados para "${state.searchQuery.trim()}"</h2>
+                <span class="px-3 py-1 rounded-full bg-card border border-borderSubtle text-xs text-textMuted">${results.length} encontrados</span>
+              </div>
+              ${results.length
+                ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${results.slice(0, 80).map((i) => createCardHTML(i, false)).join('')}</div>`
+                : `<div class="bg-card border border-borderSubtle rounded-2xl p-10 text-center space-y-2">
+                     <span class="material-symbols-outlined text-[40px] text-textMuted">search_off</span>
+                     <p class="text-textMain font-semibold">Nenhum título encontrado</p>
+                   </div>`
+              }
+            </div>
+          `;
+          bindCardEvents();
+          return;
+        }
+
+        // Aba Início
+        if (state.activeTab === 'inicio') {
+          const hero = state.catalog.filmes[0] || state.catalog.series[0] || state.catalog.canais[0];
+          const heroHtml = hero ? `
+            <section class="relative w-full rounded-2xl overflow-hidden border border-borderSubtle p-6 sm:p-10 min-h-[260px] sm:min-h-[320px] flex flex-col justify-end" style="background: ${hero.gradient};">
+              ${hero.banner ? `<img src="${hero.banner}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none"></div>
+              <div class="relative z-10 max-w-2xl space-y-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-accent/20 border border-accent/50 text-accent text-[11px] font-bold tracking-wider uppercase">
+                  ${hero.isLive ? 'Canal em Destaque' : hero.type === 'series' ? 'Série em Destaque' : 'Filme em Destaque'}
+                </span>
+                <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight">${hero.title}</h1>
+                <p class="text-sm text-white/80 line-clamp-2">${hero.synopsis || `${hero.category} • Disponível no TIKAPLAY`}</p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button id="hero-watch-btn" data-id="${hero.id}" type="button" class="flex items-center gap-2 px-6 py-2.5 rounded-full bg-accent hover:bg-accentHover text-white font-semibold text-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined icon-filled text-[20px]">play_arrow</span>
+                    Assistir
+                  </button>
+                  <button id="hero-fav-btn" data-id="${hero.id}" type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm active:scale-95 transition-all">
+                    <span class="material-symbols-outlined ${state.favorites.has(hero.id) ? 'icon-filled text-gold' : ''} text-[20px]">${state.favorites.has(hero.id) ? 'star' : 'add'}</span>
+                    ${state.favorites.has(hero.id) ? 'Na minha lista' : 'Minha lista'}
+                  </button>
+                </div>
+              </div>
+            </section>` : '';
+
+          mainContent.innerHTML = `
+            ${heroHtml}
+            ${renderShelf('Canais ao Vivo', state.catalog.canais, false)}
+            ${renderShelf('Filmes em Destaque', state.catalog.filmes, true)}
+            ${renderShelf('Séries em Alta', state.catalog.series, true)}
+          `;
+          bindCardEvents();
+          return;
+        }
+
+        // Demais Abas
+        const tabMeta = NAV_META.find((n) => n.id === state.activeTab) || NAV_META[0];
+        const subs = getSubcategoriesForTab(state.activeTab);
+        const chipsList = state.activeTab === 'lista' ? subs : ['Todos', ...subs];
+
+        let items = state.activeTab === 'lista'
+          ? allItems().filter((i) => state.favorites.has(i.id))
+          : (state.catalog[state.activeTab] || []);
+
+        if (state.activeSubcategory !== 'Todos') {
+          if (state.activeTab === 'lista') {
+            const typeMap = { Canais: 'canais', Filmes: 'filmes', Séries: 'series' };
+            items = items.filter((i) => i.type === typeMap[state.activeSubcategory]);
+          } else {
+            items = items.filter((i) => i.category === state.activeSubcategory);
+          }
+        }
+
+        const isPosterView = state.activeTab === 'filmes' || state.activeTab === 'series';
+        const gridClass = state.viewMode === 'carousel'
+          ? `carousel-row no-scrollbar ${isPosterView ? 'poster-row' : ''}`
+          : isPosterView
+            ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+
+        mainContent.innerHTML = `
+          <section class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <h2 class="font-display font-bold text-2xl text-textMain">${tabMeta.label}</h2>
+                <span class="px-3 py-1 rounded-full bg-card border border-borderSubtle text-xs text-textMuted">${items.length} ${items.length === 1 ? 'título' : 'títulos'}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${chipsList.map((sub) => {
+                const active = state.activeSubcategory === sub;
+                return `<button type="button" data-sub="${sub}" class="chip-sub-btn px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 border transition-all ${active ? 'bg-accent border-accent text-white' : 'bg-card border-borderSubtle text-textMuted hover:text-textMain hover:bg-cardHover'}">${sub}</button>`;
+              }).join('')}
+            </div>
+
+            ${items.length
+              ? `<div class="${gridClass}">${items.slice(0, 120).map((i) => createCardHTML(i, isPosterView)).join('')}</div>`
+              : `<div class="bg-card border border-borderSubtle rounded-2xl p-10 text-center space-y-2">
+                   <span class="material-symbols-outlined text-[40px] text-textMuted">bookmark_border</span>
+                   <p class="text-textMain font-semibold">Nenhum item nesta categoria</p>
+                 </div>`
+            }
+          </section>
+        `;
+
+        // Mostra botão "Carregar mais" se houver partições pendentes
+        const p = state.partition[state.activeTab];
+        if (p && p.nextIdx < p.parts.length) loadMoreWrap.classList.remove('hidden');
+
+        bindCardEvents();
+      }
+
+      // ============================================================
+      // FAVORITOS
+      // ============================================================
+      function toggleFavorite(id) {
+        const item = allItems().find((i) => i.id === id);
+        if (!item) return;
+        if (state.favorites.has(id)) {
+          state.favorites.delete(id);
+          showToast(`Removido de Minha lista: ${item.title}`);
+        } else {
+          state.favorites.add(id);
+          showToast(`Adicionado a Minha lista: ${item.title}`);
+        }
+        saveFavorites();
+        renderSidebar();
+        renderMain();
+        if (state.playerItem?.id === id) updatePlayerFavUI(item);
+      }
+
+      // ============================================================
+      // PLAYER MODAL (HLS.js + FAILOVER + EPG)
+      // ============================================================
+      function destroyHls() {
+        if (state.hls) { state.hls.destroy(); state.hls = null; }
+      }
+
+      function updatePlayerFavUI(item) {
+        const isFav = state.favorites.has(item.id);
+        document.getElementById('player-fav-icon').classList.toggle('icon-filled', isFav);
+        document.getElementById('player-fav-btn').classList.toggle('text-gold', isFav);
+        document.getElementById('player-fav-text').textContent = isFav ? 'Na minha lista' : 'Favoritar';
+      }
+
+      function playSource(sources, idx = 0) {
+        state.playerSources = sources || [];
+        state.playerSourceIndex = idx;
+        const fallbackBg = document.getElementById('player-fallback-bg');
+        const fallbackMsg = document.getElementById('player-fallback-msg');
+        const loader = document.getElementById('player-loader');
+        const sourceWrap = document.getElementById('source-wrap');
+        const sourceSelect = document.getElementById('source-select');
+
+        destroyHls();
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+
+        if (!state.playerSources.length || !state.playerSources[idx]?.url) {
+          sourceWrap.classList.add('hidden');
+          loader.classList.add('hidden');
+          fallbackMsg.textContent = 'Sem link de stream reproduzível para este item.';
+          fallbackBg.classList.remove('hidden');
+          return;
+        }
+
+        fallbackBg.classList.add('hidden');
+        loader.classList.remove('hidden');
+
+        if (state.playerSources.length > 1) {
+          sourceSelect.innerHTML = state.playerSources.map((s, i) => `<option value="${i}">${s.nome || `Fonte ${i + 1}`}</option>`).join('');
+          sourceSelect.value = String(idx);
+          sourceWrap.classList.remove('hidden');
+        } else {
+          sourceWrap.classList.add('hidden');
+        }
+
+        const url = state.playerSources[idx].url;
+        const isHls = /\.m3u8(\?.*)?$/i.test(url);
+
+        const onReady = () => {
+          loader.classList.add('hidden');
+          videoEl.play().catch(() => {});
+        };
+        const onFail = () => {
+          if (idx + 1 < state.playerSources.length) {
+            playSource(state.playerSources, idx + 1);
+          } else {
+            loader.classList.add('hidden');
+            fallbackMsg.textContent = 'Não foi possível reproduzir este sinal (verifique HTTPS/CORS).';
+            fallbackBg.classList.remove('hidden');
+          }
+        };
+
+        videoEl.oncanplay = onReady;
+        videoEl.onerror = onFail;
+
+        if (isHls && window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls({ enableWorker: true });
+          state.hls = hls;
+          hls.loadSource(url);
+          hls.attachMedia(videoEl);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, onReady);
+          hls.on(window.Hls.Events.ERROR, (_, data) => { if (data?.fatal) onFail(); });
+        } else {
+          videoEl.src = url;
+          videoEl.load();
+        }
+      }
+
+      function openPlayer(id) {
+        const item = allItems().find((i) => i.id === id);
+        if (!item) return;
+        state.playerItem = item;
+        state.playerSeasons = item.temporadas || [];
+        state.playerSeasonIndex = 0;
+        state.playerEpisodeIndex = 0;
+
+        document.getElementById('player-title').textContent = item.title;
+        document.getElementById('player-subtitle').textContent = `${item.category}${item.subcategory !== 'Geral' ? ' • ' + item.subcategory : ''}`;
+        document.getElementById('player-desc').textContent = item.synopsis || '';
+        document.getElementById('player-live-badge').classList.toggle('hidden', !item.isLive);
+
+        const meta = [];
+        meta.push(`<span class="px-2 py-0.5 rounded bg-cardHover border border-borderSubtle text-textMain font-medium">${item.category}</span>`);
+        if (item.year) meta.push(`<span>${item.year}</span>`);
+        if (item.rating) meta.push(`<span class="px-1.5 py-0.5 rounded bg-accent/20 text-accent font-bold text-[10px]">${item.rating}</span>`);
+        if (item.audio) meta.push(`<span>${item.audio}</span>`);
+        document.getElementById('player-meta').innerHTML = meta.join('');
+
+        // EPG
+        const epgSection = document.getElementById('player-epg-section');
+        const epgList = document.getElementById('player-epg-list');
+        const epg = item.isLive ? getEpgNow(item) : null;
+        if (epg?.atual) {
+          epgSection.classList.remove('hidden');
+          const rows = [{ label: 'AGORA', data: epg.atual, live: true }];
+          if (epg.proximo) rows.push({ label: 'A seguir', data: epg.proximo, live: false });
+          epgList.innerHTML = rows.map((r) => `
+            <div class="p-3 rounded-xl border ${r.live ? 'bg-accent/10 border-accent/50' : 'bg-bg border-borderSubtle'} space-y-1">
+              <div class="text-[11px] font-semibold ${r.live ? 'text-accent' : 'text-textMuted'}">${r.label}</div>
+              <p class="text-xs font-medium text-textMain">${r.data.titulo || ''}</p>
+            </div>
+          `).join('');
+        } else {
+          epgSection.classList.add('hidden');
+          epgList.innerHTML = '';
+        }
+
+        // Controles de Temporada/Episódio
+        const bar = document.getElementById('player-controls-bar');
+        const seasonSel = document.getElementById('season-select');
+        const epSel = document.getElementById('episode-select');
+        const nextBtn = document.getElementById('next-episode-btn');
+
+        if (state.playerSeasons.length > 0) {
+          bar.classList.remove('hidden');
+          seasonSel.classList.remove('hidden');
+          epSel.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+          seasonSel.innerHTML = state.playerSeasons.map((t, i) => `<option value="${i}">${t.nome}</option>`).join('');
+          const loadEps = (sIdx, eIdx = 0) => {
+            state.playerSeasonIndex = sIdx;
+            const eps = state.playerSeasons[sIdx]?.episodios || [];
+            epSel.innerHTML = eps.map((ep, i) => `<option value="${i}">${ep.titulo}</option>`).join('');
+            state.playerEpisodeIndex = Math.min(eIdx, Math.max(0, eps.length - 1));
+            epSel.value = String(state.playerEpisodeIndex);
+            const ep = eps[state.playerEpisodeIndex];
+            playSource(ep?.fontes || [], 0);
+          };
+          loadEps(0, 0);
+          seasonSel.onchange = (e) => loadEps(Number(e.target.value) || 0, 0);
+          epSel.onchange = (e) => loadEps(state.playerSeasonIndex, Number(e.target.value) || 0);
+          nextBtn.onclick = () => {
+            const eps = state.playerSeasons[state.playerSeasonIndex]?.episodios || [];
+            if (state.playerEpisodeIndex + 1 < eps.length) loadEps(state.playerSeasonIndex, state.playerEpisodeIndex + 1);
+            else if (state.playerSeasonIndex + 1 < state.playerSeasons.length) {
+              seasonSel.value = String(state.playerSeasonIndex + 1);
+              loadEps(state.playerSeasonIndex + 1, 0);
+            }
+          };
+        } else {
+          seasonSel.classList.add('hidden');
+          epSel.classList.add('hidden');
+          nextBtn.classList.add('hidden');
+          bar.classList.toggle('hidden', (item.fontes || []).length <= 1);
+          playSource(item.fontes || [], 0);
+        }
+
+        updatePlayerFavUI(item);
+        playerModal.classList.remove('hidden');
+        playerModal.classList.add('flex');
+      }
+
+      function closePlayer() {
+        destroyHls();
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.load();
+        playerModal.classList.add('hidden');
+        playerModal.classList.remove('flex');
+        state.playerItem = null;
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      document.getElementById('sidebar-toggle-btn').addEventListener('click', () => toggleSidebar());
+      document.getElementById('sidebar-close-btn').addEventListener('click', () => toggleSidebar(false));
+      sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        state.activeTab = 'inicio';
+        state.activeSubcategory = 'Todos';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderSidebar();
+        renderMain();
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderMain();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderMain();
+        searchInput.focus();
+      });
+
+      viewCarouselBtn.addEventListener('click', () => {
+        state.viewMode = 'carousel';
+        viewCarouselBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-white text-xs font-semibold transition-all';
+        viewGridBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-textMuted hover:text-textMain text-xs font-semibold transition-all';
+        renderMain();
+      });
+      viewGridBtn.addEventListener('click', () => {
+        state.viewMode = 'grid';
+        viewGridBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-white text-xs font-semibold transition-all';
+        viewCarouselBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-textMuted hover:text-textMain text-xs font-semibold transition-all';
+        renderMain();
+      });
+
+      btnLoadMore.addEventListener('click', async () => {
+        if (state.activeTab === 'filmes' || state.activeTab === 'series') {
+          await loadMorePartition(state.activeTab);
+          renderSidebar();
+          renderMain();
+        }
+      });
+
+      document.getElementById('source-select').addEventListener('change', (e) => {
+        playSource(state.playerSources, Number(e.target.value) || 0);
+      });
+      document.getElementById('close-player-btn').addEventListener('click', closePlayer);
+      document.getElementById('player-fav-btn').addEventListener('click', () => {
+        if (state.playerItem) toggleFavorite(state.playerItem.id);
+      });
+      playerModal.addEventListener('click', (e) => { if (e.target === playerModal) closePlayer(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayer(); });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) {
+          sidebarBackdrop.classList.add('hidden');
+          if (state.sidebarOpen) mainWrapper.classList.add('lg:ml-64');
+        } else {
+          mainWrapper.classList.remove('lg:ml-64');
+        }
+      });
+
+      // Inicialização
+      updateSidebarUI();
+      loadInitialCatalog();
+    });
+  </script>
 </body>
 </html>
