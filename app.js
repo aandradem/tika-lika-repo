@@ -15,7 +15,17 @@ const FALLBACK_ENDPOINTS = {
   series: './data/series.json'
 };
 
+const REMOTE_MANIFEST_URL = 'https://raw.githubusercontent.com/aandradem/catalogo/refs/heads/gh-pages/ssiptv/manifest.json';
 const ADULT_TEXT_RE = /(\b(xxx|porn|porno|pornô|hentai|cam4|chaturbate|onlyfans|nsfw)\b|\+18|18\+)/i;
+
+const CATEGORY_RULES = [
+  { root: '24 Horas', match: /^(24h|24\s*horas)\b/i },
+  { root: 'Globo', match: /^globo\b/i },
+  { root: 'Portugal', match: /^portugal\b/i },
+  { root: 'Esportes & PPV', match: /\b(espn|sportv|sportynet|premiere|combate|ufc|nba|max.*tnt|goat|cazetv|esportes|eventos do dia)\b/i },
+  { root: 'Canais Premium', match: /\b(telecine|hbo|disney|prime video|paramount)\b/i },
+  { root: 'Abertos & Variedades', match: /\b(canais|band|record|sbt|noticias|notícias|variedades|infantil|documentarios|documentários|musica|música|religiosos|radios|rádios)\b/i }
+];
 
 const COPY_BY_TAB = {
   home: { titulo: 'Início', unidade: ['título', 'títulos'], busca: 'Buscar em todo o catálogo...', vazio: 'Nenhum título disponível.' },
@@ -35,6 +45,8 @@ const state = {
   activeTab: 'home',
   activeCategory: 'ALL',
   activeSubcategory: 'ALL',
+  treeFilter: '',
+  openTreeGroups: new Set(),
   viewMode: 'carousel',
   searchQuery: '',
   favorites: new Set(),
@@ -43,6 +55,7 @@ const state = {
   expandedShelves: new Set(),
   loadedTabs: new Map(),
   partitionState: new Map(),
+  remoteManifest: null,
   epgMap: null,
   heroItem: null,
   detailItem: null,
@@ -124,17 +137,34 @@ function sanitizeUrl(url) {
 const isPlayableMediaUrl = (u) => /^(https?:\/\/|\.{0,2}\/)/i.test(u);
 const isAdultItem = (item, shelfTitle = '') => Boolean(item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || ''} ${shelfTitle}`));
 
-function splitCategoryTree(rawGroup, fallbackTitle, qualidade = '', audio = '') {
-  const cleanGroup = String(rawGroup || '').trim();
-  if (!cleanGroup) return { categoria: fallbackTitle, subcategoria: audio || qualidade || 'Geral' };
+function cleanLabel(text) {
+  return String(text || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/^documentário$/i, 'Documentários')
+    .replace(/^variados$/i, 'Variedades');
+}
 
-  const parts = cleanGroup.split(/\s*(?:\||\/|::|•|—|–)\s*/).map((p) => p.trim()).filter(Boolean);
+function splitCategoryTree(rawGroup, fallbackTitle) {
+  const base = cleanLabel(rawGroup);
+  if (!base) return { categoria: fallbackTitle, subcategoria: 'Geral' };
+
+  const parts = base
+    .split(/\s*(?:\||\/|::|•|—|–)\s*/)
+    .map(cleanLabel)
+    .filter(Boolean)
+    .filter((p, i, arr) => i === 0 || p.toLowerCase() !== arr[i - 1].toLowerCase());
+
   if (parts.length >= 2) return { categoria: parts[0], subcategoria: parts.slice(1).join(' · ') };
 
-  const dashMatch = cleanGroup.match(/^(.+?)\s+-\s+(.+)$/);
-  if (dashMatch) return { categoria: dashMatch[1].trim(), subcategoria: dashMatch[2].trim() };
-
-  return { categoria: cleanGroup, subcategoria: [audio, qualidade].filter(Boolean).join(' · ') || 'Geral' };
+  const single = parts[0];
+  for (const rule of CATEGORY_RULES) {
+    if (rule.match.test(single)) {
+      const sub = cleanLabel(single.replace(rule.match, '').replace(/^[\s|:-]+/, ''));
+      return { categoria: rule.root, subcategoria: sub || single };
+    }
+  }
+  return { categoria: single, subcategoria: 'Geral' };
 }
 
 function buildCategoryTree(items) {
@@ -244,21 +274,19 @@ function normalizeItems(rawItems, defaultType) {
     .map((item, idx) => {
       const temporadas = normalizeSeasons(item);
       const tipo = item.tipo || (temporadas.length ? 'serie' : defaultType);
-      const qualidade = item.qualidade || '';
-      const audio = item.audio || '';
-      const grupo = item.grupo || '';
-      const tree = splitCategoryTree(grupo, COPY_BY_TAB[defaultType === 'filme' ? 'filmes' : defaultType === 'serie' ? 'series' : 'canais']?.titulo || 'Geral', qualidade, audio);
+      const grupo = item.grupo || item.categoria || '';
+      const tree = splitCategoryTree(grupo, COPY_BY_TAB[defaultType === 'filme' ? 'filmes' : defaultType === 'serie' ? 'series' : 'canais']?.titulo || 'Geral');
       return {
         id: item.id || `${defaultType}-${idx}`,
         tvg_id: item.tvg_id || '',
         tipo,
         restrito: Boolean(item.restrito || tipo === 'restrito'),
-        nome: item.nome || item.titulo || 'Sem título',
+        nome: item.nome || item.titulo || item.serie || 'Sem título',
         grupo,
-        categoria: item.categoria || tree.categoria,
-        subcategoria: item.subcategoria || tree.subcategoria,
-        qualidade,
-        audio,
+        categoria: tree.categoria,
+        subcategoria: tree.subcategoria,
+        qualidade: item.qualidade || '',
+        audio: item.audio || '',
         logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
         banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
         sinopse: item.sinopse || item.descricao || '',
@@ -291,6 +319,12 @@ async function fetchJson(url) {
   return res.json();
 }
 
+async function loadRemoteManifest() {
+  if (state.remoteManifest !== null) return state.remoteManifest;
+  try { state.remoteManifest = await fetchJson(REMOTE_MANIFEST_URL); } catch { state.remoteManifest = null; }
+  return state.remoteManifest;
+}
+
 async function loadEpgIfNeeded() {
   if (state.epgMap !== null) return state.epgMap;
   try { state.epgMap = await fetchJson('./data/epg.json'); } catch { state.epgMap = {}; }
@@ -318,7 +352,6 @@ async function loadTabData(tabId, loadNextPart = false) {
   const def = key === 'filmes' ? 'filme' : key === 'series' ? 'serie' : 'canal';
 
   if (key === 'canais') await loadEpgIfNeeded();
-
   if ((key === 'filmes' || key === 'series') && !loadNextPart && state.loadedTabs.has(key)) {
     return state.loadedTabs.get(key);
   }
@@ -330,11 +363,31 @@ async function loadTabData(tabId, loadNextPart = false) {
         const idx = await fetchJson(TAB_ENDPOINTS[key]);
         pState = { parts: idx.parts || [], nextIdx: 0, total: idx.total || 0, items: [] };
       } catch {
-        const raw = await fetchJson(FALLBACK_ENDPOINTS[key]);
-        const items = normalizeItems(raw, def);
-        const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
-        state.loadedTabs.set(key, entry);
-        return entry;
+        try {
+          const raw = await fetchJson(FALLBACK_ENDPOINTS[key]);
+          const items = normalizeItems(raw, def);
+          const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
+          state.loadedTabs.set(key, entry);
+          return entry;
+        } catch {
+          const manifest = await loadRemoteManifest();
+          const sec = manifest?.secoes?.[key === 'filmes' ? 'filmes' : 'series'] || [];
+          const items = sec.map((s, i) => ({
+            id: `${key}-sec-${i}`,
+            tipo: def,
+            nome: s.serie || s.categoria || `Item ${i + 1}`,
+            grupo: s.categoria || meta.nome,
+            ...splitCategoryTree(s.categoria || meta.nome, meta.nome),
+            logo: '',
+            banner: '',
+            sinopse: s.quantidade ? `${s.quantidade} itens na seção` : '',
+            fontes: [],
+            temporadas: []
+          }));
+          const entry = { id: key, nome: meta.nome, icone: meta.icone, totalCatalog: manifest?.totais?.[key] || items.length, hasMoreParts: false, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
+          state.loadedTabs.set(key, entry);
+          return entry;
+        }
       }
       state.partitionState.set(key, pState);
     }
@@ -358,9 +411,29 @@ async function loadTabData(tabId, loadNextPart = false) {
   }
 
   if (state.loadedTabs.has(key)) return state.loadedTabs.get(key);
-  const data = await fetchJson(TAB_ENDPOINTS[key]);
-  const rawShelves = Array.isArray(data.prateleiras) ? data.prateleiras : data;
-  const prateleiras = normalizeShelves(rawShelves, def, meta.nome);
+  let prateleiras = [];
+  try {
+    const data = await fetchJson(TAB_ENDPOINTS[key]);
+    const rawShelves = Array.isArray(data.prateleiras) ? data.prateleiras : data;
+    prateleiras = normalizeShelves(rawShelves, def, meta.nome);
+  } catch {
+    const manifest = await loadRemoteManifest();
+    if (key === 'canais' && Array.isArray(manifest?.secoes?.streams)) {
+      const items = manifest.secoes.streams.map((s, i) => ({
+        id: `ch-sec-${i}`,
+        tipo: 'canal',
+        nome: s.categoria,
+        grupo: s.categoria,
+        ...splitCategoryTree(s.categoria, 'Canais'),
+        logo: '',
+        banner: '',
+        sinopse: `${s.quantidade || 0} canais`,
+        fontes: [],
+        temporadas: []
+      }));
+      prateleiras = buildShelvesFromItems(items, 'Canais');
+    }
+  }
   const items = prateleiras.flatMap((s) => s.itens || []);
   const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras };
   state.loadedTabs.set(key, entry);
@@ -453,61 +526,6 @@ function renderHero(entry) {
   els.heroBanner.classList.remove('hidden');
 }
 
-function renderCategoryTree(entry) {
-  const tree = entry?.tree || [];
-  if (!tree.length) return null;
-
-  const wrap = document.createElement('div');
-  wrap.className = 'category-tree';
-
-  const topRow = document.createElement('div');
-  topRow.className = 'category-row';
-
-  const allBtn = document.createElement('button');
-  allBtn.type = 'button';
-  allBtn.className = `cat-chip ${state.activeCategory === 'ALL' ? 'active' : ''}`;
-  allBtn.textContent = `Todas (${entry.items.length})`;
-  allBtn.addEventListener('click', () => { state.activeCategory = 'ALL'; state.activeSubcategory = 'ALL'; renderContent(); });
-  topRow.appendChild(allBtn);
-
-  for (const node of tree) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `cat-chip ${state.activeCategory === node.categoria ? 'active' : ''}`;
-    btn.textContent = `${node.categoria} (${node.total})`;
-    btn.addEventListener('click', () => { state.activeCategory = node.categoria; state.activeSubcategory = 'ALL'; renderContent(); });
-    topRow.appendChild(btn);
-  }
-  wrap.appendChild(topRow);
-
-  if (state.activeCategory !== 'ALL') {
-    const activeNode = tree.find((n) => n.categoria === state.activeCategory);
-    if (activeNode && activeNode.subcategorias.length > 1) {
-      const subRow = document.createElement('div');
-      subRow.className = 'category-row sub-row';
-
-      const subAllBtn = document.createElement('button');
-      subAllBtn.type = 'button';
-      subAllBtn.className = `cat-chip sub ${state.activeSubcategory === 'ALL' ? 'active' : ''}`;
-      subAllBtn.textContent = `Tudo em ${activeNode.categoria}`;
-      subAllBtn.addEventListener('click', () => { state.activeSubcategory = 'ALL'; renderContent(); });
-      subRow.appendChild(subAllBtn);
-
-      for (const sub of activeNode.subcategorias) {
-        const sBtn = document.createElement('button');
-        sBtn.type = 'button';
-        sBtn.className = `cat-chip sub ${state.activeSubcategory === sub.subcategoria ? 'active' : ''}`;
-        sBtn.textContent = `${sub.subcategoria} (${sub.total})`;
-        sBtn.addEventListener('click', () => { state.activeSubcategory = sub.subcategoria; renderContent(); });
-        subRow.appendChild(sBtn);
-      }
-      wrap.appendChild(subRow);
-    }
-  }
-
-  return wrap;
-}
-
 function createCard(item) {
   const isFav = state.favorites.has(item.id);
   const isPoster = item.tipo === 'filme' || item.tipo === 'serie';
@@ -571,6 +589,98 @@ function renderShelf(title, items, shelfKey = title) {
   return section;
 }
 
+function renderCatalogShell(entry) {
+  const shell = document.createElement('div');
+  shell.className = 'catalog-shell';
+
+  const panel = document.createElement('aside');
+  panel.className = 'tree-panel';
+
+  const filterInput = document.createElement('input');
+  filterInput.type = 'search';
+  filterInput.className = 'tree-filter';
+  filterInput.placeholder = 'Filtrar categorias...';
+  filterInput.value = state.treeFilter;
+  filterInput.addEventListener('input', (e) => {
+    state.treeFilter = e.target.value.trim().toLowerCase();
+    renderContent();
+  });
+  panel.appendChild(filterInput);
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = `tree-all-btn ${state.activeCategory === 'ALL' ? 'active' : ''}`;
+  allBtn.innerHTML = `<span>Todas as categorias</span><span class="tree-count">${entry.items.length}</span>`;
+  allBtn.addEventListener('click', () => { state.activeCategory = 'ALL'; state.activeSubcategory = 'ALL'; renderContent(); });
+  panel.appendChild(allBtn);
+
+  const tree = (entry.tree || []).filter((node) => {
+    if (!state.treeFilter) return true;
+    if (node.categoria.toLowerCase().includes(state.treeFilter)) return true;
+    return node.subcategorias.some((s) => s.subcategoria.toLowerCase().includes(state.treeFilter));
+  });
+
+  for (const node of tree) {
+    const details = document.createElement('details');
+    details.className = 'tree-group';
+    details.open = Boolean(state.treeFilter) || state.activeCategory === node.categoria || state.openTreeGroups.has(node.categoria);
+    details.addEventListener('toggle', () => {
+      if (details.open) state.openTreeGroups.add(node.categoria);
+      else state.openTreeGroups.delete(node.categoria);
+    });
+
+    const summary = document.createElement('summary');
+    summary.innerHTML = `<span>${node.categoria}</span><span class="tree-count">${node.total}</span>`;
+    details.appendChild(summary);
+
+    const subsWrap = document.createElement('div');
+    subsWrap.className = 'tree-subs';
+
+    const rootBtn = document.createElement('button');
+    rootBtn.type = 'button';
+    rootBtn.className = `tree-sub-btn ${state.activeCategory === node.categoria && state.activeSubcategory === 'ALL' ? 'active' : ''}`;
+    rootBtn.innerHTML = `<span>Tudo em ${node.categoria}</span><span class="tree-count">${node.total}</span>`;
+    rootBtn.addEventListener('click', () => { state.activeCategory = node.categoria; state.activeSubcategory = 'ALL'; renderContent(); });
+    subsWrap.appendChild(rootBtn);
+
+    for (const sub of node.subcategorias) {
+      if (state.treeFilter && !sub.subcategoria.toLowerCase().includes(state.treeFilter) && !node.categoria.toLowerCase().includes(state.treeFilter)) continue;
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = `tree-sub-btn ${state.activeCategory === node.categoria && state.activeSubcategory === sub.subcategoria ? 'active' : ''}`;
+      sBtn.innerHTML = `<span>${sub.subcategoria}</span><span class="tree-count">${sub.total}</span>`;
+      sBtn.addEventListener('click', () => { state.activeCategory = node.categoria; state.activeSubcategory = sub.subcategoria; renderContent(); });
+      subsWrap.appendChild(sBtn);
+    }
+
+    details.appendChild(subsWrap);
+    panel.appendChild(details);
+  }
+
+  const main = document.createElement('div');
+  main.className = 'catalog-main';
+
+  let filtered = entry.items || [];
+  let title = COPY_BY_TAB[state.activeTab]?.titulo || 'Catálogo';
+  if (state.activeCategory !== 'ALL') {
+    filtered = filtered.filter((i) => i.categoria === state.activeCategory);
+    title = state.activeCategory;
+    if (state.activeSubcategory !== 'ALL') {
+      filtered = filtered.filter((i) => i.subcategoria === state.activeSubcategory);
+      title = `${state.activeCategory} · ${state.activeSubcategory}`;
+    }
+    main.appendChild(renderShelf(title, filtered, `${state.activeTab}::${title}`));
+  } else {
+    for (const shelf of (entry.prateleiras || []).slice(0, 8)) {
+      if (shelf.itens?.length) main.appendChild(renderShelf(shelf.titulo, shelf.itens, `${state.activeTab}::${shelf.titulo}`));
+    }
+  }
+
+  shell.appendChild(panel);
+  shell.appendChild(main);
+  return { shell, count: filtered.length };
+}
+
 function renderContent() {
   if (!els.shelvesContainer) return;
   const copy = COPY_BY_TAB[state.activeTab] || COPY_BY_TAB.home;
@@ -608,32 +718,9 @@ function renderContent() {
   if (els.sectionTitle) els.sectionTitle.textContent = copy.titulo;
   if (!entry) { els.shelvesContainer.innerHTML = `<p class="empty-state">${copy.vazio}</p>`; return; }
 
-  const treeEl = renderCategoryTree(entry);
-  if (treeEl) els.shelvesContainer.appendChild(treeEl);
-
-  let filteredItems = entry.items || [];
-  if (state.activeCategory !== 'ALL') {
-    filteredItems = filteredItems.filter((i) => i.categoria === state.activeCategory);
-    if (state.activeSubcategory !== 'ALL') {
-      filteredItems = filteredItems.filter((i) => i.subcategoria === state.activeSubcategory);
-    }
-  }
-
-  const shelves = state.activeCategory === 'ALL'
-    ? (entry.prateleiras || [])
-    : buildShelvesFromItems(filteredItems, state.activeCategory);
-
-  let totalVisible = 0;
-  for (const shelf of shelves) {
-    if (shelf.itens?.length) {
-      totalVisible += shelf.itens.length;
-      els.shelvesContainer.appendChild(renderShelf(shelf.titulo, shelf.itens, `${state.activeTab}::${shelf.titulo}`));
-    }
-  }
-
-  if (!totalVisible) els.shelvesContainer.insertAdjacentHTML('beforeend', `<p class="empty-state">${copy.vazio}</p>`);
-
-  const totalLabel = state.activeCategory === 'ALL' && entry.totalCatalog ? `${totalVisible} / ${entry.totalCatalog}` : totalVisible;
+  const { shell, count } = renderCatalogShell(entry);
+  els.shelvesContainer.appendChild(shell);
+  const totalLabel = state.activeCategory === 'ALL' && entry.totalCatalog ? `${entry.items.length} / ${entry.totalCatalog}` : count;
   if (els.sectionCount) els.sectionCount.textContent = `${totalLabel} ${COPY_BY_TAB[state.activeTab]?.unidade[1] || 'itens'}`;
   if (entry.hasMoreParts && els.btnLoadMorePart) els.btnLoadMorePart.classList.remove('hidden');
 }
@@ -681,6 +768,7 @@ async function switchTab(tabId, { resetSearch = true } = {}) {
   state.activeTab = key;
   state.activeCategory = 'ALL';
   state.activeSubcategory = 'ALL';
+  state.treeFilter = '';
   if (resetSearch && state.searchQuery) {
     state.searchQuery = '';
     if (els.searchInput) els.searchInput.value = '';
@@ -915,7 +1003,7 @@ function bindEvents() {
     const wrapper = els.playerModal?.querySelector('.video-wrapper');
     if (!wrapper) return;
     if (!document.fullscreenElement) wrapper.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.catch(() => {});
   });
 
   document.addEventListener('keydown', (e) => {
