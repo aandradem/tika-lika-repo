@@ -2,73 +2,255 @@
   "atualizado_em": "2026-12-30T00:00:00-03:00",
   "prateleiras": [
     {
-      "titulo": "Infantil",
+      "titulo": "TV Aberta",
       "itens": [
         {
-          "id": "CartoonNetwork.br",
-          "tvg_id": "CartoonNetwork.br",
+          "id": "band",
+          "tvg_id": "band",
           "tipo": "canal",
-          "nome": "Cartoo Network",
-          "grupo": "Canais Infantis",
-          "qualidade": "4K",
+          "nome": "Band",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
           "audio": "PT-BR",
-          "logo": "https://exemplo.com/logos/tika-news.png",
-          "banner": "https://exemplo.com/banners/tika-news.jpg",
-          "sinopse": "Jornalismo ao vivo 24 horas por dia com plantões e análises.",
+          "logo": "https://mondrian.claro.com.br/channels/inverse/band.png",
+          "banner": "",
+          "sinopse": "",
           "fontes": [
-            { "nome": "Principal (HLS)", "url": "http://minhamelhordns.vip:80/65689527/29278256/231451.m3u8" },
-            { "nome": "Backup", "url": "http://minhamelhordns.vip:80/65689527/29278256/438315.m3u8" }
+            { "nome": "HD", "url": "https://vipwaytvcdn.multtv.tv.br:5444/TVThathi_Band/720p/index.m3u8" }
           ]
         },
         {
-          "id": "ch-globo-news",
-          "tvg_id": "globonews.br",
+          "id": "band_amazonas",
+          "tvg_id": "band_amazonas",
           "tipo": "canal",
-          "nome": "GloboNews HD",
-          "grupo": "Globo | Notícias",
+          "nome": "Band Amazonas",
+          "grupo": "TV Aberta",
           "qualidade": "HD",
           "audio": "PT-BR",
-          "logo": "https://exemplo.com/logos/globonews.png",
-          "banner": "https://exemplo.com/banners/globonews.jpg",
-          "sinopse": "Cobertura contínua de política, economia e Brasil.",
+          "logo": "https://pixcdn.cfd/stella/img/LvET95/logo.png",
+          "banner": "",
+          "sinopse": "",
           "fontes": [
-            { "nome": "Principal", "url": "https://exemplo.com/live/globonews/playlist.m3u8" }
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20MANAUS%20TV/index.m3u8" }
           ]
-        }
-      ]
-    },
-    {
-      "titulo": "Esportes & PPV",
-      "itens": [
+        },
         {
-          "id": "ch-arena-esportes",
-          "tvg_id": "arena.esportes.br",
+          "id": "band_bahia",
+          "tvg_id": "band_bahia",
           "tipo": "canal",
-          "nome": "Arena Esportes HD",
-          "grupo": "Esportes & PPV | Futebol",
+          "nome": "Band Bahia",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/twbyWc/logo.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20BAHIA%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_campinas",
+          "tvg_id": "band_campinas",
+          "tipo": "canal",
+          "nome": "Band Campinas",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/qRTY6u/logo.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Band%20Campinas%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_mg",
+          "tvg_id": "band_mg",
+          "tipo": "canal",
+          "nome": "Band MG",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/arh9Tr/logo.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Band%20MG%20HD%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_presidente_prudente",
+          "tvg_id": "band_presidente_prudente",
+          "tipo": "canal",
+          "nome": "Band Presidente Prudente",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/VyZd7M/logo.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Band%20Pres.%20Prudente%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_rj",
+          "tvg_id": "band_rj",
+          "tipo": "canal",
+          "nome": "Band RJ",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://img.faz-o-eli.online/band.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g1/BAND%20RJ%20TV/index.m3u8" },
+            { "nome": "Backup HD", "url": "https://live.lixe.net/hls/g3/BAND%20RJ%20TV/index.m3u8" },
+            { "nome": "Sat", "url": "https://grupoa.satlabscloud.com.br/BAND_RIO/tracks-v1a1/mono.m3u8?token=RGnYBgq1dxRk5Eur690t0mpVo01rfWpPLxrMx" }
+          ]
+        },
+        {
+          "id": "band_rn",
+          "tvg_id": "band_rn",
+          "tipo": "canal",
+          "nome": "Band RN",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/Rr5vFH/logo.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20NATAL%20HD%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_rs",
+          "tvg_id": "band_rs",
+          "tipo": "canal",
+          "nome": "Band RS",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/7CRrBB/logo.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20PORTO%20ALEGRE%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "band_sp",
+          "tvg_id": "band_sp",
+          "tipo": "canal",
+          "nome": "Band SP",
+          "grupo": "TV Aberta",
           "qualidade": "FHD",
           "audio": "PT-BR",
-          "logo": "https://exemplo.com/logos/arena-esportes.png",
-          "banner": "https://exemplo.com/banners/arena-esportes.jpg",
-          "sinopse": "Transmissões ao vivo, pré-jogo e replays esportivos.",
+          "logo": "https://img.faz-o-eli.online/band.png",
+          "banner": "",
+          "sinopse": "",
           "fontes": [
-            { "nome": "Principal", "url": "https://exemplo.com/live/arena-esportes/playlist.m3u8" },
-            { "nome": "Alternativa", "url": "https://exemplo.com/live/arena-esportes-2/playlist.m3u8" }
+            { "nome": "FHD", "url": "https://live.lixe.net/hls/g3/BAND%20HDTV%20UHD%20TV/index.m3u8" },
+            { "nome": "HD+", "url": "https://live.lixe.net/hls/g3/BAND%20HDTV%2B%20TV/index.m3u8" },
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20HDTV%20TV/index.m3u8" },
+            { "nome": "SAT", "url": "https://live.lixe.net/hls/g3/BAND%20SAT%20TV/index.m3u8" },
+            { "nome": "SatLabs", "url": "https://grupoa.satlabscloud.com.br/BAND_SP/tracks-v1a1/mono.ts.m3u8?token=RGnYBgq1dxRk5Eur690t0mpVo01rfWpPLxrMx" }
           ]
         },
         {
-          "id": "ch-combate-24h",
-          "tvg_id": "combate.24h.br",
+          "id": "band_tribuna_recife",
+          "tvg_id": "band_tribuna_recife",
           "tipo": "canal",
-          "nome": "Combate 24H",
-          "grupo": "24 Horas | Lutas",
+          "nome": "Band Tribuna Recife",
+          "grupo": "TV Aberta",
           "qualidade": "HD",
           "audio": "PT-BR",
-          "logo": "https://exemplo.com/logos/combate-24h.png",
-          "banner": "https://exemplo.com/banners/combate-24h.jpg",
-          "sinopse": "Eventos clássicos, pesagens e lutas na íntegra.",
+          "logo": "https://pixcdn.cfd/stella/img/2KXavb/logo.png",
+          "banner": "",
+          "sinopse": "",
           "fontes": [
-            { "nome": "Principal", "url": "https://exemplo.com/live/combate-24h/playlist.m3u8" }
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/BAND%20TV%20TRIBUNA%20RECIFE%20TV/index.m3u8" }
+          ]
+        },
+        {
+          "id": "canal_educacao",
+          "tvg_id": "canal_educacao",
+          "tipo": "canal",
+          "nome": "Canal Educacao",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://i.imgur.com/OOB7nrS.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Canal%20Educacao%20TV/index.m3u8" },
+            { "nome": "EBC", "url": "https://canaleducacao-stream.ebc.com.br/index.m3u8" },
+            { "nome": "Event8", "url": "https://eitvplay.appmembers.com.br/event8/index.m3u8?token=jzFQQe9OVYP1ycd5Cqe0Av7tzx6QRtgJ" }
+          ]
+        },
+        {
+          "id": "canal_futura",
+          "tvg_id": "canal_futura",
+          "tipo": "canal",
+          "nome": "Canal Futura",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://i.imgur.com/LgynEBC.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Futura%20TV/index.m3u8" },
+            { "nome": "Backup", "url": "http://186.219.52.187/futura/index.m3u8" }
+          ]
+        },
+        {
+          "id": "canal_gov",
+          "tvg_id": "canal_gov",
+          "tipo": "canal",
+          "nome": "Canal Gov",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://moobitv.com.br/uploads/53ca15d60f9d46bb0d2baf594f54c323.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://canalgov-stream.ebc.com.br/index.m3u8" }
+          ]
+        },
+        {
+          "id": "cbtv_play",
+          "tvg_id": "cbtv_play",
+          "tipo": "canal",
+          "nome": "CBTV Play",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://moobitv.com.br/uploads/f788c5e79fc25b9c4f39620035fb839a.webp",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://stmv2.samcast.com.br/carla7379/carla7379/playlist.m3u8" }
+          ]
+        },
+        {
+          "id": "dom_tv",
+          "tvg_id": "dom_tv",
+          "tipo": "canal",
+          "nome": "Dom TV",
+          "grupo": "TV Aberta",
+          "qualidade": "HD",
+          "audio": "PT-BR",
+          "logo": "https://pixcdn.cfd/stella/img/4JXT6Z/logo.png",
+          "banner": "",
+          "sinopse": "",
+          "fontes": [
+            { "nome": "HD", "url": "https://live.lixe.net/hls/g3/Dom%20TV/index.m3u8" }
           ]
         }
       ]
