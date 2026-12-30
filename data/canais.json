@@ -2,22 +2,22 @@
   "atualizado_em": "2026-12-30T00:00:00-03:00",
   "prateleiras": [
     {
-      "titulo": "Notícias",
+      "titulo": "Infantil",
       "itens": [
         {
-          "id": "ch-tika-news",
-          "tvg_id": "tika.news.br",
+          "id": "CartoonNetwork.br",
+          "tvg_id": "CartoonNetwork.br",
           "tipo": "canal",
-          "nome": "TIKA News 24h",
-          "grupo": "Abertos & Variedades | Notícias",
-          "qualidade": "FHD",
+          "nome": "Cartoo Network",
+          "grupo": "Canais Infantis",
+          "qualidade": "4K",
           "audio": "PT-BR",
           "logo": "https://exemplo.com/logos/tika-news.png",
           "banner": "https://exemplo.com/banners/tika-news.jpg",
           "sinopse": "Jornalismo ao vivo 24 horas por dia com plantões e análises.",
           "fontes": [
-            { "nome": "Principal (HLS)", "url": "https://exemplo.com/live/tika-news/playlist.m3u8" },
-            { "nome": "Backup", "url": "https://exemplo.com/live/tika-news-bkp/playlist.m3u8" }
+            { "nome": "Principal (HLS)", "url": "http://minhamelhordns.vip:80/65689527/29278256/231451.m3u8" },
+            { "nome": "Backup", "url": "http://minhamelhordns.vip:80/65689527/29278256/438315.m3u8" }
           ]
         },
         {
