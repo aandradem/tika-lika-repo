@@ -1,19 +1,37 @@
 {
-  "generated_at": "2026-12-31T23:35:27.097905+00:00",
+  "generated_at": "2026-12-31T23:53:50.025604+00:00",
   "mode": "by_category",
   "total_items": 9615,
-  "stats": {
-    "kept_https": 9614,
-    "upgraded_http": 0,
-    "replaced": 1,
-    "duplicates_removed": 0
-  },
   "categories": [
     {
-      "id": "outros",
-      "name": "Outros",
-      "total_items": 9615,
-      "file": "outros.json"
+      "id": "animacao",
+      "name": "ANIMAÇÃO",
+      "total_items": 682,
+      "file": "animacao.json"
+    },
+    {
+      "id": "animes",
+      "name": "ANIMES",
+      "total_items": 623,
+      "file": "animes.json"
+    },
+    {
+      "id": "doramas",
+      "name": "DORAMAS",
+      "total_items": 269,
+      "file": "doramas.json"
+    },
+    {
+      "id": "novelas",
+      "name": "NOVELAS",
+      "total_items": 553,
+      "file": "novelas.json"
+    },
+    {
+      "id": "series",
+      "name": "SERIES",
+      "total_items": 7488,
+      "file": "series.json"
     }
   ]
 }

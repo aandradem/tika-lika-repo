@@ -1,19 +1,157 @@
 {
-  "generated_at": "2026-12-31T23:35:25.389015+00:00",
+  "generated_at": "2026-12-31T23:53:47.510501+00:00",
   "mode": "by_category",
   "total_items": 35053,
-  "stats": {
-    "kept_https": 35040,
-    "upgraded_http": 0,
-    "replaced": 13,
-    "duplicates_removed": 0
-  },
   "categories": [
     {
-      "id": "outros",
-      "name": "Outros",
-      "total_items": 35053,
-      "file": "outros.json"
+      "id": "adultos",
+      "name": "ADULTOS",
+      "total_items": 11202,
+      "file": "adultos.json"
+    },
+    {
+      "id": "animacao",
+      "name": "ANIMAÇÃO",
+      "total_items": 785,
+      "file": "animacao.json"
+    },
+    {
+      "id": "aventura",
+      "name": "AVENTURA",
+      "total_items": 763,
+      "file": "aventura.json"
+    },
+    {
+      "id": "acao",
+      "name": "AÇÃO",
+      "total_items": 1249,
+      "file": "acao.json"
+    },
+    {
+      "id": "canais-legendados",
+      "name": "CANAIS LEGENDADOS",
+      "total_items": 24,
+      "file": "canais-legendados.json"
+    },
+    {
+      "id": "cinema-tv",
+      "name": "CINEMA TV",
+      "total_items": 655,
+      "file": "cinema-tv.json"
+    },
+    {
+      "id": "comedia",
+      "name": "COMÉDIA",
+      "total_items": 1092,
+      "file": "comedia.json"
+    },
+    {
+      "id": "crime",
+      "name": "CRIME",
+      "total_items": 1245,
+      "file": "crime.json"
+    },
+    {
+      "id": "documentario",
+      "name": "DOCUMENTÁRIO",
+      "total_items": 1273,
+      "file": "documentario.json"
+    },
+    {
+      "id": "drama",
+      "name": "DRAMA",
+      "total_items": 1168,
+      "file": "drama.json"
+    },
+    {
+      "id": "familia",
+      "name": "FAMÍLIA",
+      "total_items": 976,
+      "file": "familia.json"
+    },
+    {
+      "id": "fantasia",
+      "name": "FANTASIA",
+      "total_items": 959,
+      "file": "fantasia.json"
+    },
+    {
+      "id": "faroeste",
+      "name": "FAROESTE",
+      "total_items": 380,
+      "file": "faroeste.json"
+    },
+    {
+      "id": "ficcao-cientifica",
+      "name": "FICÇÃO CIENTÍFICA",
+      "total_items": 1005,
+      "file": "ficcao-cientifica.json"
+    },
+    {
+      "id": "filmes-4k",
+      "name": "FILMES 4K",
+      "total_items": 766,
+      "file": "filmes-4k.json"
+    },
+    {
+      "id": "guerra",
+      "name": "GUERRA",
+      "total_items": 561,
+      "file": "guerra.json"
+    },
+    {
+      "id": "historia",
+      "name": "HISTÓRIA",
+      "total_items": 688,
+      "file": "historia.json"
+    },
+    {
+      "id": "lancamento",
+      "name": "LANÇAMENTO",
+      "total_items": 768,
+      "file": "lancamento.json"
+    },
+    {
+      "id": "legendado",
+      "name": "LEGENDADO",
+      "total_items": 4080,
+      "file": "legendado.json"
+    },
+    {
+      "id": "misterio",
+      "name": "MISTÉRIO",
+      "total_items": 1048,
+      "file": "misterio.json"
+    },
+    {
+      "id": "musica",
+      "name": "MÚSICA",
+      "total_items": 682,
+      "file": "musica.json"
+    },
+    {
+      "id": "romance",
+      "name": "ROMANCE",
+      "total_items": 956,
+      "file": "romance.json"
+    },
+    {
+      "id": "terror",
+      "name": "TERROR",
+      "total_items": 1244,
+      "file": "terror.json"
+    },
+    {
+      "id": "thriller",
+      "name": "THRILLER",
+      "total_items": 1243,
+      "file": "thriller.json"
+    },
+    {
+      "id": "variados",
+      "name": "VARIADOS",
+      "total_items": 241,
+      "file": "variados.json"
     }
   ]
 }
