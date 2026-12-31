@@ -54,7 +54,7 @@ const state = {
   progress: {},
   expandedShelves: new Set(),
   loadedTabs: new Map(),
-  partitionState: new Map(),
+  categoryIndexState: new Map(),
   remoteManifest: null,
   epgMap: null,
   heroItem: null,
@@ -135,7 +135,9 @@ function sanitizeUrl(url) {
 }
 
 const isPlayableMediaUrl = (u) => /^(https?:\/\/|\.{0,2}\/)/i.test(u);
-const isAdultItem = (item, shelfTitle = '') => Boolean(item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || ''} ${shelfTitle}`));
+const isAdultItem = (item, shelfTitle = '') => Boolean(
+  item?.restrito || item?.tipo === 'restrito' || ADULT_TEXT_RE.test(`${item?.nome || item?.title || ''} ${shelfTitle}`)
+);
 
 function cleanLabel(text) {
   return String(text || '')
@@ -246,11 +248,13 @@ function getProgressPct(item) {
 const normalizeSources = (item) => {
   const raw = Array.isArray(item.fontes) && item.fontes.length
     ? item.fontes
-    : Array.isArray(item.urls) && item.urls.length
-      ? item.urls.map((url, i) => ({ nome: `Fonte ${i + 1}`, url }))
-      : item.url
-        ? [{ nome: 'Principal', url: item.url }]
-        : [];
+    : Array.isArray(item.sources) && item.sources.length
+      ? item.sources.map((url, i) => ({ nome: `Fonte ${i + 1}`, url }))
+      : Array.isArray(item.urls) && item.urls.length
+        ? item.urls.map((url, i) => ({ nome: `Fonte ${i + 1}`, url }))
+        : item.url
+          ? [{ nome: 'Principal', url: item.url }]
+          : [];
   return raw
     .map((f, i) => ({ nome: f?.nome || `Fonte ${i + 1}`, url: sanitizeUrl(typeof f === 'string' ? f : f?.url) }))
     .filter((f) => isPlayableMediaUrl(f.url));
@@ -273,24 +277,27 @@ function normalizeItems(rawItems, defaultType) {
   return rawItems
     .map((item, idx) => {
       const temporadas = normalizeSeasons(item);
-      const tipo = item.tipo || (temporadas.length ? 'serie' : defaultType);
-      const grupo = item.grupo || item.categoria || '';
-      const tree = splitCategoryTree(grupo, COPY_BY_TAB[defaultType === 'filme' ? 'filmes' : defaultType === 'serie' ? 'series' : 'canais']?.titulo || 'Geral');
+      const tipo = item.tipo || item.kind || (temporadas.length ? 'serie' : defaultType);
+      const grupo = item.grupo || item.categoria || item.category || '';
+      const tree = splitCategoryTree(
+        grupo,
+        COPY_BY_TAB[defaultType === 'filme' ? 'filmes' : defaultType === 'serie' ? 'series' : 'canais']?.titulo || 'Geral'
+      );
       return {
         id: item.id || `${defaultType}-${idx}`,
         tvg_id: item.tvg_id || '',
         tipo,
         restrito: Boolean(item.restrito || tipo === 'restrito'),
-        nome: item.nome || item.titulo || item.serie || 'Sem título',
+        nome: item.nome || item.titulo || item.title || item.serie || 'Sem título',
         grupo,
         categoria: tree.categoria,
         subcategoria: tree.subcategoria,
-        qualidade: item.qualidade || '',
+        qualidade: item.qualidade || item.quality || '',
         audio: item.audio || '',
         logo: sanitizeUrl(item.logo || item.poster || item.capa || ''),
         banner: sanitizeUrl(item.banner || item.backdrop || item.logo || item.poster || item.capa || ''),
-        sinopse: item.sinopse || item.descricao || '',
-        ano: item.ano || '',
+        sinopse: item.sinopse || item.descricao || item.synopsis || '',
+        ano: item.ano || item.year || '',
         ficha_tecnica: item.ficha_tecnica || {},
         fontes: normalizeSources(item),
         temporadas
@@ -345,28 +352,49 @@ function getEpgSummary(item) {
   return { atual, proximo, pct };
 }
 
-async function loadTabData(tabId, loadNextPart = false) {
+function resolveCategoryFileUrl(baseDir, entry) {
+  const file = String(entry?.file || `${entry?.id || 'outros'}.json`).replace(/^\.\//, '');
+  if (file.startsWith(`${baseDir.replace(/^\.\//, '')}/`)) return `./${file}`;
+  return `${baseDir}/${file}`;
+}
+
+async function loadTabData(tabId, loadNextCategory = false) {
   const key = String(tabId).toLowerCase();
   if (key === 'favoritos') return null;
   const meta = state.tabsMeta.find((t) => t.id === key) || { id: key, nome: key, icone: '📁' };
   const def = key === 'filmes' ? 'filme' : key === 'series' ? 'serie' : 'canal';
 
   if (key === 'canais') await loadEpgIfNeeded();
-  if ((key === 'filmes' || key === 'series') && !loadNextPart && state.loadedTabs.has(key)) {
+  if ((key === 'filmes' || key === 'series') && !loadNextCategory && state.loadedTabs.has(key)) {
     return state.loadedTabs.get(key);
   }
 
   if (key === 'filmes' || key === 'series') {
-    let pState = state.partitionState.get(key);
-    if (!pState) {
+    const baseDir = key === 'filmes' ? './data/filmes' : './data/series';
+    let cState = state.categoryIndexState.get(key);
+
+    if (!cState) {
       try {
         const idx = await fetchJson(TAB_ENDPOINTS[key]);
-        pState = { parts: idx.parts || [], nextIdx: 0, total: idx.total || 0, items: [] };
+        const categories = Array.isArray(idx.categories) ? idx.categories : [];
+        cState = {
+          categories,
+          nextIdx: 0,
+          total: idx.total_items || idx.total || 0,
+          items: []
+        };
       } catch {
         try {
           const raw = await fetchJson(FALLBACK_ENDPOINTS[key]);
           const items = normalizeItems(raw, def);
-          const entry = { id: key, nome: meta.nome, icone: meta.icone, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
+          const entry = {
+            id: key,
+            nome: meta.nome,
+            icone: meta.icone,
+            items,
+            tree: buildCategoryTree(items),
+            prateleiras: buildShelvesFromItems(items, meta.nome)
+          };
           state.loadedTabs.set(key, entry);
           return entry;
         } catch {
@@ -384,27 +412,47 @@ async function loadTabData(tabId, loadNextPart = false) {
             fontes: [],
             temporadas: []
           }));
-          const entry = { id: key, nome: meta.nome, icone: meta.icone, totalCatalog: manifest?.totais?.[key] || items.length, hasMoreParts: false, items, tree: buildCategoryTree(items), prateleiras: buildShelvesFromItems(items, meta.nome) };
+          const entry = {
+            id: key,
+            nome: meta.nome,
+            icone: meta.icone,
+            totalCatalog: manifest?.totais?.[key] || items.length,
+            hasMoreParts: false,
+            items,
+            tree: buildCategoryTree(items),
+            prateleiras: buildShelvesFromItems(items, meta.nome)
+          };
           state.loadedTabs.set(key, entry);
           return entry;
         }
       }
-      state.partitionState.set(key, pState);
+      state.categoryIndexState.set(key, cState);
     }
-    if (pState.nextIdx < pState.parts.length) {
-      const partUrl = pState.parts[pState.nextIdx++];
-      const partItems = await fetchJson(partUrl);
-      pState.items.push(...normalizeItems(partItems, def));
+
+    const batchLimit = cState.nextIdx === 0 ? 12 : 4;
+    let loadedCount = 0;
+    while (cState.nextIdx < cState.categories.length && loadedCount < batchLimit) {
+      const catEntry = cState.categories[cState.nextIdx++];
+      try {
+        const catUrl = resolveCategoryFileUrl(baseDir, catEntry);
+        const catJson = await fetchJson(catUrl);
+        const rawItems = Array.isArray(catJson?.items) ? catJson.items : Array.isArray(catJson) ? catJson : [];
+        cState.items.push(...normalizeItems(rawItems, def));
+      } catch {
+        // Ignora categoria ausente sem quebrar o restante
+      }
+      loadedCount += 1;
     }
+
     const entry = {
       id: key,
       nome: meta.nome,
       icone: meta.icone,
-      totalCatalog: pState.total,
-      hasMoreParts: pState.nextIdx < pState.parts.length,
-      items: pState.items,
-      tree: buildCategoryTree(pState.items),
-      prateleiras: buildShelvesFromItems(pState.items, meta.nome)
+      totalCatalog: cState.total,
+      hasMoreParts: cState.nextIdx < cState.categories.length,
+      items: cState.items,
+      tree: buildCategoryTree(cState.items),
+      prateleiras: buildShelvesFromItems(cState.items, meta.nome)
     };
     state.loadedTabs.set(key, entry);
     return entry;
@@ -969,6 +1017,7 @@ function bindEvents() {
   });
 
   els.btnCloseDetail?.addEventListener('click', closeDetail);
+  els.detailBackdrop?.addEventListener('click', closeDetail);
   els.btnDetailFav?.addEventListener('click', () => { if (state.detailItem) toggleFavorite(state.detailItem.id); });
   els.btnDetailPlay?.addEventListener('click', () => {
     if (!state.detailItem) return;
