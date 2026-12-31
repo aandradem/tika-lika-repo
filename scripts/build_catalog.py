@@ -5,7 +5,6 @@ import json
 import re
 import unicodedata
 from datetime import datetime, timezone
-from math import ceil
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -132,6 +131,15 @@ def extract_items(raw_data, container_keys: list[str]) -> list[dict]:
     return []
 
 
+def read_json_flex(path: Path):
+    for enc in ("utf-8-sig", "utf-8", "latin-1"):
+        try:
+            return json.loads(path.read_text(encoding=enc))
+        except UnicodeDecodeError:
+            continue
+    return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+
+
 def ensure_fallback_svg(fallback_path: str) -> None:
     path = Path(fallback_path)
     if path.suffix.lower() != ".svg" or path.is_absolute():
@@ -142,20 +150,20 @@ def ensure_fallback_svg(fallback_path: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Normaliza, saneia logos e particiona catálogo JSON.")
+    parser = argparse.ArgumentParser(description="Normaliza, saneia logos e agrupa catálogo JSON por categoria.")
     parser.add_argument("--input", required=True, help="JSON bruto de entrada.")
-    parser.add_argument("--out-dir", required=True, help="Diretório de saída (ex.: ./catalog).")
+    parser.add_argument("--out-dir", required=True, help="Diretório de saída (ex.: ./data/filmes).")
     parser.add_argument("--field-map", help="JSON opcional sobrescrevendo aliases de campos.")
-    parser.add_argument("--chunk-size", type=int, default=200, help="Itens por parte.")
     parser.add_argument("--fallback", default=DEFAULT_FALLBACK, help="Fallback local/HTTPS de logo.")
     parser.add_argument("--allow-host", action="append", default=[], help="Hosts HTTP permitidos para HTTPS.")
     parser.add_argument("--keep-raw", action="store_true", help="Mantém campos extras originais no item.")
     parser.add_argument("--create-fallback-svg", action="store_true", help="Cria SVG de fallback se faltar.")
+    parser.add_argument("--clean-parts", action="store_true", help="Remove arquivos antigos parte-*.json e *-part-*.json.")
     args = parser.parse_args()
 
     aliases = {k: list(v) for k, v in DEFAULT_FIELD_ALIASES.items()}
     if args.field_map:
-        custom = json.loads(Path(args.field_map).read_text(encoding="utf-8"))
+        custom = read_json_flex(Path(args.field_map))
         for k, v in custom.items():
             if isinstance(v, list):
                 aliases[k] = v
@@ -164,10 +172,15 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if args.clean_parts:
+        for pattern in ("parte-*.json", "*-part-*.json"):
+            for old_file in out_dir.glob(pattern):
+                old_file.unlink(missing_ok=True)
+
     if args.create_fallback_svg:
         ensure_fallback_svg(args.fallback)
 
-    raw_data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    raw_data = read_json_flex(Path(args.input))
     items = extract_items(raw_data, aliases["container_keys"])
 
     stats = {"kept_https": 0, "upgraded_http": 0, "replaced": 0, "duplicates_removed": 0}
@@ -175,11 +188,14 @@ def main() -> None:
     grouped: dict[str, dict] = {}
 
     for idx, raw_item in enumerate(items):
-        title = str(pick_field(raw_item, aliases["title"], f"Canal {idx + 1}")).strip()
-        category = str(pick_field(raw_item, aliases["category"], "Outros")).strip()
+        raw_title = pick_field(raw_item, aliases["title"], f"Item {idx + 1}")
+        raw_category = pick_field(raw_item, aliases["category"], "Outros")
+        title = raw_title.strip() if isinstance(raw_title, str) else f"Item {idx + 1}"
+        category = raw_category.strip() if isinstance(raw_category, str) and raw_category.strip() else "Outros"
+
         raw_logo = pick_field(raw_item, aliases["logo"], "")
         sources = normalize_sources(pick_field(raw_item, aliases["sources"], []))
-        kind = pick_field(raw_item, aliases["kind"], "live")
+        kind = pick_field(raw_item, aliases["kind"], "vod")
         raw_id = pick_field(raw_item, aliases["id"], None)
 
         fp_payload = {"t": slugify(title), "c": slugify(category), "s": sources}
@@ -189,7 +205,11 @@ def main() -> None:
             continue
         seen.add(fp)
 
-        logo_url, status = sanitize_logo_url(raw_logo if isinstance(raw_logo, str) else None, args.fallback, allowlist)
+        logo_url, status = sanitize_logo_url(
+            raw_logo if isinstance(raw_logo, str) else None,
+            args.fallback,
+            allowlist,
+        )
         stats[status] += 1
 
         cat_slug = slugify(category)
@@ -208,46 +228,33 @@ def main() -> None:
         grouped.setdefault(cat_slug, {"id": cat_slug, "name": category, "items": []})
         grouped[cat_slug]["items"].append(item_out)
 
-    chunk_size = max(1, args.chunk_size)
     index_categories = []
 
     for cat_slug in sorted(grouped.keys()):
         bucket = grouped[cat_slug]
         cat_items = bucket["items"]
-        total_parts = max(1, ceil(len(cat_items) / chunk_size))
-        parts_meta = []
-
-        for part_idx in range(total_parts):
-            slice_items = cat_items[part_idx * chunk_size : (part_idx + 1) * chunk_size]
-            filename = f"{cat_slug}-part-{part_idx + 1:02d}.json"
-            payload = {
-                "category": bucket["name"],
-                "category_id": cat_slug,
-                "part": part_idx + 1,
-                "total_parts": total_parts,
-                "count": len(slice_items),
-                "items": slice_items,
-            }
-            (out_dir / filename).write_text(
-                json.dumps(payload, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-            parts_meta.append({
-                "part": part_idx + 1,
-                "count": len(slice_items),
-                "file": f"{out_dir.as_posix()}/{filename}",
-            })
+        filename = f"{cat_slug}.json"
+        payload = {
+            "category": bucket["name"],
+            "category_id": cat_slug,
+            "count": len(cat_items),
+            "items": cat_items,
+        }
+        (out_dir / filename).write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
         index_categories.append({
             "id": cat_slug,
             "name": bucket["name"],
             "total_items": len(cat_items),
-            "parts": parts_meta,
+            "file": filename,
         })
 
     index_payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "chunk_size": chunk_size,
+        "mode": "by_category",
         "total_items": sum(c["total_items"] for c in index_categories),
         "stats": stats,
         "categories": index_categories,
