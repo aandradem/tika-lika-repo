@@ -13,6 +13,12 @@ CATEGORY_ALIASES = [
 
 CONTAINER_KEYS = ["items", "data", "results", "entries", "catalog", "movies", "series", "channels", "prateleiras", "itens"]
 
+FALLBACK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
+  <rect width="400" height="225" fill="#161e2e"/>
+  <text x="200" y="118" fill="#94a3b8" font-family="Arial,sans-serif" font-size="22" text-anchor="middle">TIKAPLAY</text>
+</svg>
+"""
+
 
 def slugify(text: str) -> str:
     norm = unicodedata.normalize("NFKD", str(text or ""))
@@ -63,7 +69,13 @@ def extract_items(payload) -> list[dict]:
     return []
 
 
-def build_by_category(input_path: Path, out_dir: Path, clean_old: bool = True) -> dict:
+def build_by_category(
+    input_path: Path,
+    out_dir: Path,
+    clean_old: bool = True,
+    clean_parts: bool = False,
+    create_fallback_svg: bool = False,
+) -> dict:
     raw = json.loads(input_path.read_text(encoding="utf-8"))
     items = extract_items(raw)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -71,6 +83,14 @@ def build_by_category(input_path: Path, out_dir: Path, clean_old: bool = True) -
     if clean_old:
         for old in out_dir.glob("*.json"):
             old.unlink()
+    if clean_parts:
+        for old in out_dir.glob("parte-*.json"):
+            old.unlink()
+
+    if create_fallback_svg:
+        svg_path = out_dir / "fallback-cover.svg"
+        if not svg_path.exists():
+            svg_path.write_text(FALLBACK_SVG, encoding="utf-8")
 
     buckets: dict[str, dict] = {}
     for item in items:
@@ -109,8 +129,16 @@ def main() -> None:
     parser.add_argument("--input", required=True)
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--no-clean", action="store_true")
+    parser.add_argument("--clean-parts", action="store_true")
+    parser.add_argument("--create-fallback-svg", action="store_true")
     args = parser.parse_args()
-    res = build_by_category(Path(args.input), Path(args.out_dir), clean_old=not args.no_clean)
+    res = build_by_category(
+        Path(args.input),
+        Path(args.out_dir),
+        clean_old=not args.no_clean,
+        clean_parts=args.clean_parts,
+        create_fallback_svg=args.create_fallback_svg,
+    )
     print(f"OK: {res['total_items']} itens em {len(res['categories'])} categorias -> {args.out_dir}")
 
 
