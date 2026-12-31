@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "0 6 * * *" # todo dia às 06:00 UTC
 
+concurrency:
+  group: catalogo-tikaplay-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -36,6 +42,7 @@ jobs:
           M3U_REFERER: ${{ secrets.M3U_REFERER }}
           EPG_URL: ${{ secrets.EPG_URL }}
         run: |
+          set -euo pipefail
           if [ -z "$M3U_URL" ] && [ -z "$M3U_RESERVA_URL" ]; then
             echo "Erro: configure ao menos o secret M3U_FONTE_URL."
             exit 1
@@ -44,10 +51,10 @@ jobs:
           mkdir -p data
           CURL_ARGS=(
             -fsSL
-            --connect-timeout 10
-            --max-time 45
-            --retry 1
-            --retry-delay 2
+            --connect-timeout 15
+            --max-time 120
+            --retry 2
+            --retry-delay 3
             -A "${M3U_USER_AGENT:-Mozilla/5.0}"
           )
           if [ -n "$M3U_REFERER" ]; then
@@ -71,7 +78,7 @@ jobs:
 
           EPG_ARG=""
           if [ -n "$EPG_URL" ]; then
-            if curl -fsSL --connect-timeout 10 --max-time 30 "$EPG_URL" -o data/epg.xml && [ -s data/epg.xml ]; then
+            if curl -fsSL --connect-timeout 15 --max-time 60 "$EPG_URL" -o data/epg.xml && [ -s data/epg.xml ]; then
               EPG_ARG="--epg data/epg.xml"
             else
               echo "Aviso: falha ao baixar EPG; seguindo sem grade."
@@ -80,27 +87,41 @@ jobs:
           fi
           echo "EPG_ARG=$EPG_ARG" >> "$GITHUB_ENV"
 
-      - name: Gerar JSONs do catálogo
+      - name: Gerar JSONs base do catálogo
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TMDB_MAX_CONSULTAS: "80"
         run: |
+          set -euo pipefail
           SCRIPT="scripts/gerar_catalogo.py"
           if [ -n "$TMDB_API_KEY" ]; then
-            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json --tmdb-max "$TMDB_MAX_CONSULTAS" $EPG_ARG
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --cache data/tmdb_cache.json --tmdb-max "$TMDB_MAX_CONSULTAS" ${EPG_ARG:-}
           else
-            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb $EPG_ARG
+            python "$SCRIPT" --m3u data/lista.m3u --out-dir data --no-tmdb ${EPG_ARG:-}
           fi
 
-      - name: Commit das alterações
+      - name: Commit dos JSONs base
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/canais.json data/filmes.json data/series.json data/revisao.json data/home.json data/manifest.json data/epg.json data/filmes data/series
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: atualiza catalogo particionado"
-            git pull --rebase --autostash -X ours origin main
-            git push
-          else
-            echo "Nenhuma alteração no catálogo."
+
+          TARGETS=(
+            data/canais.json
+            data/filmes.json
+            data/series.json
+            data/revisao.json
+            data/home.json
+            data/manifest.json
+          )
+          [ -f data/epg.json ] && TARGETS+=(data/epg.json)
+
+          git add "${TARGETS[@]}"
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração nos JSONs base."
+            exit 0
           fi
+
+          git commit -m "chore: atualiza JSONs base do catalogo"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
