@@ -1,33 +1,71 @@
-name: Build Catalog
+name: Particionar Catálogo por Categoria
 
 on:
-  schedule:
-    - cron: "0 */12 * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Atualizar Catálogo TIKAPLAY"]
+    types: [completed]
+
+concurrency:
+  group: catalogo-tikaplay-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  partition:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          python-version: "3.12"
-      - name: Gerar catálogo fatiado e saneado
+          fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Gerar JSONs por categoria
         run: |
-          python scripts/build_catalog.py \
-            --input catalogo_bruto.json \
-            --out-dir catalog \
-            --chunk-size 200 \
-            --fallback ./assets/logo-fallback.svg \
-            --create-fallback-svg
-      - name: Commit se houver alteração
+          set -euo pipefail
+          if [ -f data/filmes.json ]; then
+            python scripts/build_catalog.py \
+              --input data/filmes.json \
+              --out-dir data/filmes \
+              --clean-parts \
+              --create-fallback-svg
+          fi
+
+          if [ -f data/series.json ]; then
+            python scripts/build_catalog.py \
+              --input data/series.json \
+              --out-dir data/series \
+              --clean-parts \
+              --create-fallback-svg
+          fi
+
+      - name: Commit do catálogo por categoria
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog assets/logo-fallback.svg
-          git diff --cached --quiet || git commit -m "chore: rebuild sanitized catalog chunks"
-          git push
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          TARGETS=()
+          [ -d data/filmes ] && TARGETS+=(data/filmes)
+          [ -d data/series ] && TARGETS+=(data/series)
+          [ -d assets ] && TARGETS+=(assets)
+
+          [ "${#TARGETS[@]}" -eq 0 ] && exit 0
+          git add "${TARGETS[@]}"
+
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração nas categorias."
+            exit 0
+          fi
+
+          git commit -m "chore: atualiza catalogo agrupado por categoria"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
