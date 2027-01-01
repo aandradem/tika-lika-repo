@@ -108,7 +108,7 @@ body {
   cursor: pointer;
 }
 
-.ghost-btn, .light-btn, .icon-btn {
+.ghost-btn, .light-btn, .icon-btn, .btn-back, .btn-dropdown, .btn-icon {
   border-radius: 999px;
   padding: 8px 14px;
   border: 1px solid var(--border);
@@ -117,6 +117,7 @@ body {
   cursor: pointer;
   font-size: 13px;
 }
+.btn-back:hover, .btn-dropdown:hover, .btn-icon:hover { border-color: rgba(255, 255, 255, 0.28); }
 .light-btn { background: #fff; color: #07090e; border-color: #fff; font-weight: 600; }
 .nowrap-btn { white-space: nowrap; }
 
@@ -299,7 +300,7 @@ body {
   cursor: pointer;
 }
 .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.badges-row span, .badge-pill {
+.badges-row span, .source-status-badge {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--surface);
@@ -310,7 +311,7 @@ body {
 .specs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
 .specs-grid dt { font-size: 11px; color: var(--muted); }
 .specs-grid dd { margin: 2px 0 0; font-size: 13px; }
-.episodes-inline, .episodes-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.episodes-inline, .episodes-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .episodes-inline select, .episodes-bar select {
   padding: 8px 12px;
   border-radius: 10px;
@@ -320,21 +321,46 @@ body {
 }
 .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
 
-.player-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding-right: 48px; }
-.player-top h2 { margin: 0; font-family: 'Outfit', sans-serif; font-size: 20px; }
-.player-subrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
-.player-top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.sources-wrap { position: relative; }
-.sources-menu {
+/* Player Modal em Tela Cheia */
+.player-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #05070c;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 18px;
+  gap: 12px;
+}
+.player-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.player-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.player-title-box h3 {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-subrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.player-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dropdown { position: relative; }
+.dropdown-menu {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  min-width: 170px;
+  min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 6px;
-  z-index: 60;
+  z-index: 70;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -351,10 +377,13 @@ body {
 }
 .dropdown-item.active, .dropdown-item:hover { background: var(--accent); color: #fff; }
 .epg-inline { font-size: 12px; color: var(--muted); }
+#btnFavModal.active { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
 
 .video-wrapper {
   position: relative;
-  aspect-ratio: 16 / 9;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   background: #000;
   border-radius: 12px;
   overflow: hidden;
@@ -382,16 +411,16 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.toast {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 80;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: var(--surface);
+.player-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 75;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(14, 19, 29, 0.92);
   border: 1px solid var(--border);
   color: var(--text);
   font-size: 13px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
