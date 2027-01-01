@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="dark" lang="pt-BR"><head>
+<html lang="pt-BR"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>TIKAPLAY — IPTV &amp; VOD</title>
@@ -8,242 +8,1111 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "surface-tint": "#ffb4aa",
-            "on-secondary": "#3e2e00",
-            "tertiary-container": "#0072d7",
-            "tertiary-fixed-dim": "#a7c8ff",
-            "surface-container-low": "#191c20",
-            "outline-variant": "#5e3f3b",
-            "on-primary-fixed-variant": "#930007",
-            "on-tertiary-fixed-variant": "#004689",
-            "secondary": "#e9c25e",
-            "secondary-fixed-dim": "#e9c25e",
-            "error-container": "#93000a",
-            "surface-container": "#1d2024",
-            "on-secondary-container": "#ffe6ae",
-            "on-tertiary-fixed": "#001b3c",
-            "surface-container-highest": "#333539",
-            "on-surface": "#e2e2e8",
-            "on-surface-variant": "#e9bcb6",
-            "surface-variant": "#333539",
-            "on-background": "#e2e2e8",
-            "primary-fixed": "#ffdad5",
-            "on-error-container": "#ffdad6",
-            "surface-dim": "#111318",
-            "secondary-fixed": "#ffdf95",
-            "inverse-surface": "#e2e2e8",
-            "surface-container-lowest": "#0c0e12",
-            "outline": "#af8782",
-            "primary-container": "#e50914",
-            "on-secondary-fixed": "#251a00",
-            "tertiary": "#a7c8ff",
-            "on-primary": "#690003",
-            "on-primary-container": "#fff7f6",
-            "on-error": "#690005",
-            "on-secondary-fixed-variant": "#594400",
-            "on-tertiary": "#003061",
-            "surface-bright": "#37393e",
-            "primary": "#ffb4aa",
-            "primary-fixed-dim": "#ffb4aa",
-            "surface": "#111318",
-            "secondary-container": "#826400",
-            "inverse-primary": "#c0000c",
-            "tertiary-fixed": "#d5e3ff",
-            "background": "#111318",
-            "error": "#ffb4ab",
-            "inverse-on-surface": "#2e3035",
-            "on-tertiary-container": "#f8f9ff",
-            "on-primary-fixed": "#410001",
-            "surface-container-high": "#282a2f"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "full": "9999px"
-          },
-          "spacing": {
-            "space-sm": "0.5rem",
-            "margin": "1.5rem",
-            "space-xl": "2rem",
-            "space-md": "1rem",
-            "space-xs": "0.25rem",
-            "space-lg": "1.5rem",
-            "gutter": "1rem"
-          },
-          "fontFamily": {
-            "body-lg": ["Inter"],
-            "headline-lg": ["Outfit"],
-            "body-sm": ["Inter"],
-            "body-md": ["Inter"],
-            "headline-md": ["Outfit"],
-            "label-lg": ["Inter"],
-            "label-sm": ["Inter"],
-            "headline-lg-mobile": ["Outfit"],
-            "headline-sm": ["Outfit"],
-            "label-md": ["Inter"]
-          },
-          "fontSize": {
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
-            "headline-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }]
-          }
-        }
-      }
+<style>
+    :root {
+      --bg-surface: #111318;
+      --bg-surface-lowest: #0c0e12;
+      --bg-surface-low: #191c20;
+      --bg-surface-container: #1d2024;
+      --bg-surface-high: #282a2f;
+      --bg-surface-highest: #333539;
+      --bg-surface-bright: #37393e;
+      --primary: #e50914;
+      --on-primary: #fff7f6;
+      --secondary: #e9c25e;
+      --secondary-container: #826400;
+      --tertiary-container: #0072d7;
+      --text-primary: #e2e2e8;
+      --text-secondary: #e9bcb6;
+      --outline-variant: #5e3f3b;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-headline: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
     }
-  </script>
-<style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
-    body { background-color: #111318; color: #e2e2e8; -webkit-tap-highlight-color: transparent; }
-  </style>
-<style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 20px;
       min-height: max(884px, 100dvh);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Typography */
+    .headline-lg {
+      font-family: var(--font-headline);
+      font-size: 28px;
+      line-height: 34px;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .headline-md {
+      font-family: var(--font-headline);
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+    }
+
+    .headline-sm {
+      font-family: var(--font-headline);
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .label-lg {
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+
+    .label-md {
+      font-family: var(--font-body);
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+
+    .label-sm {
+      font-family: var(--font-body);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .body-md {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+
+    .body-sm {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+    }
+
+    .text-secondary-color {
+      color: var(--text-secondary);
+    }
+
+    .text-gold {
+      color: var(--secondary);
+    }
+
+    .text-primary-color {
+      color: var(--primary);
+    }
+
+    .truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background-color: rgba(17, 19, 24, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+    }
+
+    .icon-btn {
+      padding: 8px;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-surface-high);
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      font-family: var(--font-headline);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(12, 14, 18, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 288px;
+      background-color: var(--bg-surface-low);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease-out;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer::-webkit-scrollbar {
+      display: none;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding: 0 8px;
+    }
+
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      text-align: left;
+      transition: background-color 0.2s;
+    }
+
+    .drawer-item:hover {
+      background-color: var(--bg-surface-high);
+    }
+
+    .drawer-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-sublist {
+      padding: 4px 8px 4px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-subitem {
+      padding: 8px 0;
+      text-align: left;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .drawer-subitem:hover {
+      color: var(--text-primary);
+    }
+
+    .drawer-sublist-lvl2 {
+      padding-left: 32px;
+      padding-right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-sublist-lvl3 {
+      padding-left: 16px;
+      margin-left: 8px;
+      border-left: 1px solid rgba(94, 63, 59, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-divider {
+      margin: 12px 0;
+      border-top: 1px solid rgba(94, 63, 59, 0.3);
+    }
+
+    .drawer-profile {
+      margin-top: auto;
+      padding: 16px 8px 0;
+    }
+
+    .profile-card {
+      background-color: var(--bg-surface-container);
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .rotate-180 {
+      transform: rotate(180deg);
+      transition: transform 0.2s;
+    }
+
+    /* Main Content */
+    .app-main {
+      padding-bottom: 96px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      overflow: hidden;
+      background-color: var(--bg-surface-lowest);
+    }
+
+    .hero-bg-1 {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--bg-surface-high), var(--bg-surface-lowest) 60%, rgba(229, 9, 20, 0.25));
+    }
+
+    .hero-bg-2 {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 75% 25%, rgba(229, 9, 20, 0.32), transparent 55%);
+    }
+
+    .hero-bg-3 {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg-surface), rgba(17, 19, 24, 0.6), transparent);
+    }
+
+    .hero-content {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-primary {
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-live {
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-width: 440px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary.flex-1 {
+      flex: 1;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--bg-surface-high);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Shelves & Cards */
+    .shelf {
+      margin-top: 24px;
+      padding: 0 16px;
+    }
+
+    .shelf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .see-more-btn {
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .card-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .card-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .continue-card {
+      width: 176px;
+      flex-shrink: 0;
+      background-color: var(--bg-surface-container);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .continue-thumb {
+      position: relative;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grad-red {
+      background: linear-gradient(to top right, var(--bg-surface-highest), rgba(229, 9, 20, 0.4));
+    }
+
+    .grad-blue {
+      background: linear-gradient(to top right, var(--bg-surface-highest), rgba(0, 114, 215, 0.4));
+    }
+
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: var(--bg-surface-highest);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .event-card {
+      width: 240px;
+      flex-shrink: 0;
+      background-color: var(--bg-surface-container);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .event-thumb {
+      height: 128px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .grad-event-blue {
+      background: linear-gradient(135deg, rgba(0, 114, 215, 0.4), var(--bg-surface-high), var(--bg-surface-lowest));
+    }
+
+    .grad-event-red {
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.35), var(--bg-surface-high), var(--bg-surface-lowest));
+    }
+
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-footer {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .poster-card {
+      width: 128px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .poster-box {
+      aspect-ratio: 2 / 3;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .poster-red {
+      background: linear-gradient(to bottom, rgba(229, 9, 20, 0.4), var(--bg-surface-high), var(--bg-surface-lowest));
+    }
+
+    .poster-blue {
+      background: linear-gradient(to bottom, rgba(0, 114, 215, 0.4), var(--bg-surface-high), var(--bg-surface-lowest));
+    }
+
+    .poster-gold {
+      background: linear-gradient(to bottom, rgba(130, 100, 0, 0.5), var(--bg-surface-high), var(--bg-surface-lowest));
+    }
+
+    .poster-dark {
+      background: linear-gradient(to bottom, var(--bg-surface-highest), var(--bg-surface-container));
+    }
+
+    /* Section Padding & Grids */
+    .page-pad {
+      padding: 12px 16px 0;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .page-header-back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface-high);
+      color: var(--secondary);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface-high);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .live-row-card {
+      background-color: var(--bg-surface-container);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .live-row-thumb {
+      width: 112px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.4), var(--bg-surface-highest));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .channel-card {
+      background-color: var(--bg-surface-container);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .channel-thumb {
+      height: 80px;
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    /* Featured Banner (Movies/Series) */
+    .featured-banner {
+      height: 256px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .featured-red {
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.35), var(--bg-surface-high), var(--bg-surface));
+    }
+
+    .featured-blue {
+      background: linear-gradient(135deg, rgba(0, 114, 215, 0.4), var(--bg-surface-high), var(--bg-surface));
+    }
+
+    /* Search */
+    .search-bar-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 9px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+      font-size: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--bg-surface-high);
+      color: var(--text-primary);
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 9px 16px 9px 40px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* Detail Views */
+    .detail-hero {
+      height: 240px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .back-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background-color: rgba(17, 19, 24, 0.6);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .detail-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .episode-card {
+      background-color: var(--bg-surface-container);
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .episode-thumb {
+      width: 96px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Players */
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-surface-lowest);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 10;
+    }
+
+    .play-circle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-progress-bar {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-surface-highest);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .epg-item {
+      background-color: var(--bg-surface-container);
+      padding: 12px;
+      border-radius: var(--radius-lg);
+    }
+
+    .epg-item.now {
+      border-left: 4px solid var(--primary);
+    }
+
+    .epg-toggle {
+      display: flex;
+      gap: 4px;
+      background-color: var(--bg-surface-high);
+      padding: 2px;
+      border-radius: var(--radius-full);
+    }
+
+    .epg-btn {
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .epg-btn.active {
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    /* Fullscreen Player */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-surface-lowest);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background-color: rgba(25, 28, 32, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 4px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 12px;
+      color: var(--text-secondary);
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--bg-surface-highest);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* My List Card */
+    .mylist-card {
+      background-color: var(--bg-surface-container);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 144px;
+    }
+
+    .remove-btn {
+      align-self: flex-end;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
     }
   </style>
-  </head>
-<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen overflow-x-hidden select-none">
+</head>
+<body>
 <!-- SLIDE-OVER DRAWER MENU -->
-<div class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-sm z-50 hidden transition-opacity duration-300" id="drawer-backdrop" onclick="closeDrawer()"></div>
-<aside class="fixed top-0 left-0 h-full w-72 bg-surface-container-low z-50 -translate-x-full transition-transform duration-300 ease-out flex flex-col px-4 py-6 overflow-y-auto no-scrollbar" id="drawer-menu">
-<div class="flex items-center justify-between mb-6 px-2">
-<span class="font-headline-md text-headline-md text-on-surface tracking-tight font-bold">TIKAPLAY</span>
-<button class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" onclick="closeDrawer()">
+<div class="drawer-backdrop hidden" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer-menu">
+<div class="drawer-header">
+<span class="headline-md">TIKAPLAY</span>
+<button class="icon-btn" onclick="closeDrawer()">
 <span class="material-symbols-outlined">close</span>
 </button>
 </div>
-<nav class="flex flex-col gap-1 flex-1">
-<button class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface hover:bg-surface-container-high active:scale-95 transition-all text-left" onclick="navigateTo('view-home'); closeDrawer();">
-<span class="material-symbols-outlined text-primary-container">home</span>
-<span class="font-label-lg text-label-lg">Início</span>
+<nav class="drawer-nav">
+<button class="drawer-item" onclick="navigateTo('view-home'); closeDrawer();">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-primary-color">home</span>
+<span class="label-lg">Início</span>
+</div>
 </button>
 <!-- 2-Level: Canais ao Vivo -->
 <div>
-<button class="w-full flex items-center justify-between px-3 py-3 rounded-lg text-on-surface hover:bg-surface-container-high transition-all" onclick="toggleAccordion('acc-live', 'ico-live')">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-on-surface-variant">live_tv</span>
-<span class="font-label-lg text-label-lg">Canais ao Vivo</span>
+<button class="drawer-item" onclick="toggleAccordion('acc-live', 'ico-live')">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-secondary-color">live_tv</span>
+<span class="label-lg">Canais ao Vivo</span>
 </div>
-<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" id="ico-live">expand_more</span>
+<span class="material-symbols-outlined text-secondary-color" id="ico-live">expand_more</span>
 </button>
-<div class="hidden pl-10 pr-2 py-1 flex flex-col gap-1" id="acc-live">
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-live'); closeDrawer();">Todos os Canais</button>
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-live'); closeDrawer();">Canais 4K UHD</button>
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-live'); closeDrawer();">Esportes &amp; Jogos</button>
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-live'); closeDrawer();">Notícias 24h</button>
+<div class="drawer-sublist hidden" id="acc-live">
+<button class="drawer-subitem" onclick="navigateTo('view-live'); closeDrawer();">Todos os Canais</button>
+<button class="drawer-subitem" onclick="navigateTo('view-live'); closeDrawer();">Canais 4K UHD</button>
+<button class="drawer-subitem" onclick="navigateTo('view-live'); closeDrawer();">Esportes &amp; Jogos</button>
+<button class="drawer-subitem" onclick="navigateTo('view-live'); closeDrawer();">Notícias 24h</button>
 </div>
 </div>
 <!-- 2-Level: Filmes -->
 <div>
-<button class="w-full flex items-center justify-between px-3 py-3 rounded-lg text-on-surface hover:bg-surface-container-high transition-all" onclick="toggleAccordion('acc-movies', 'ico-movies')">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-on-surface-variant">movie</span>
-<span class="font-label-lg text-label-lg">Filmes</span>
+<button class="drawer-item" onclick="toggleAccordion('acc-movies', 'ico-movies')">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-secondary-color">movie</span>
+<span class="label-lg">Filmes</span>
 </div>
-<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" id="ico-movies">expand_more</span>
+<span class="material-symbols-outlined text-secondary-color" id="ico-movies">expand_more</span>
 </button>
-<div class="hidden pl-10 pr-2 py-1 flex flex-col gap-1" id="acc-movies">
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-movies'); closeDrawer();">Lançamentos</button>
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-movies'); closeDrawer();">Ação &amp; Suspense</button>
-<button class="py-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-movies'); closeDrawer();">Ficção Científica</button>
+<div class="drawer-sublist hidden" id="acc-movies">
+<button class="drawer-subitem" onclick="navigateTo('view-movies'); closeDrawer();">Lançamentos</button>
+<button class="drawer-subitem" onclick="navigateTo('view-movies'); closeDrawer();">Ação &amp; Suspense</button>
+<button class="drawer-subitem" onclick="navigateTo('view-movies'); closeDrawer();">Ficção Científica</button>
 </div>
 </div>
 <!-- 3-Level: Séries -->
 <div>
-<button class="w-full flex items-center justify-between px-3 py-3 rounded-lg text-on-surface hover:bg-surface-container-high transition-all" onclick="toggleAccordion('acc-series', 'ico-series')">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-on-surface-variant">tv</span>
-<span class="font-label-lg text-label-lg">Séries</span>
+<button class="drawer-item" onclick="toggleAccordion('acc-series', 'ico-series')">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-secondary-color">tv</span>
+<span class="label-lg">Séries</span>
 </div>
-<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" id="ico-series">expand_more</span>
+<span class="material-symbols-outlined text-secondary-color" id="ico-series">expand_more</span>
 </button>
-<div class="hidden pl-8 pr-2 py-1 flex flex-col gap-1" id="acc-series">
+<div class="drawer-sublist-lvl2 hidden" id="acc-series">
 <div>
-<button class="w-full flex items-center justify-between py-2 px-2 rounded text-on-surface-variant hover:text-on-surface" onclick="toggleAccordion('acc-series-alta', 'ico-series-alta')">
-<span class="font-body-md text-body-md font-medium">Em Alta</span>
-<span class="material-symbols-outlined text-sm transition-transform duration-200" id="ico-series-alta">expand_more</span>
+<button class="drawer-item" onclick="toggleAccordion('acc-series-alta', 'ico-series-alta')" style="padding: 8px;">
+<span class="body-md" style="font-weight: 500; color: var(--text-secondary);">Em Alta</span>
+<span class="material-symbols-outlined" id="ico-series-alta" style="font-size: 18px; color: var(--text-secondary);">expand_more</span>
 </button>
-<div class="hidden pl-4 flex flex-col gap-1 border-l border-outline-variant/40 ml-2" id="acc-series-alta">
-<button class="py-1.5 text-left font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-series'); closeDrawer();">Originais</button>
-<button class="py-1.5 text-left font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-series'); closeDrawer();">Sci-Fi</button>
-<button class="py-1.5 text-left font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-series'); closeDrawer();">Crime</button>
+<div class="drawer-sublist-lvl3 hidden" id="acc-series-alta">
+<button class="drawer-subitem" onclick="navigateTo('view-series'); closeDrawer();" style="padding: 6px 0; font-size: 12px;">Originais</button>
+<button class="drawer-subitem" onclick="navigateTo('view-series'); closeDrawer();" style="padding: 6px 0; font-size: 12px;">Sci-Fi</button>
+<button class="drawer-subitem" onclick="navigateTo('view-series'); closeDrawer();" style="padding: 6px 0; font-size: 12px;">Crime</button>
 </div>
 </div>
-<button class="py-2 px-2 text-left font-body-md text-body-md text-on-surface-variant hover:text-on-surface" onclick="navigateTo('view-series'); closeDrawer();">Drama &amp; Mistério</button>
+<button class="drawer-subitem" onclick="navigateTo('view-series'); closeDrawer();" style="padding: 8px;">Drama &amp; Mistério</button>
 </div>
 </div>
-<button class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface hover:bg-surface-container-high active:scale-95 transition-all text-left" onclick="navigateTo('view-mylist'); closeDrawer();">
-<span class="material-symbols-outlined text-on-surface-variant">bookmark</span>
-<span class="font-label-lg text-label-lg">Minha Lista</span>
+<button class="drawer-item" onclick="navigateTo('view-mylist'); closeDrawer();">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-secondary-color">bookmark</span>
+<span class="label-lg">Minha Lista</span>
+</div>
 </button>
-<div class="my-3 border-t border-outline-variant/30"></div>
-<button class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all text-left" onclick="showToast('Configurações de conta e reprodução abertas'); closeDrawer();">
-<span class="material-symbols-outlined">settings</span>
-<span class="font-label-lg text-label-lg">Configurações</span>
+<div class="drawer-divider"></div>
+<button class="drawer-item" onclick="showToast('Configurações de conta e reprodução abertas'); closeDrawer();">
+<div class="drawer-item-left">
+<span class="material-symbols-outlined text-secondary-color">settings</span>
+<span class="label-lg text-secondary-color">Configurações</span>
+</div>
 </button>
 </nav>
-<div class="mt-auto pt-4 px-2">
-<div class="bg-surface-container p-3 rounded-xl flex items-center gap-3">
-<div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold">M</div>
+<div class="drawer-profile">
+<div class="profile-card">
+<div class="profile-avatar">M</div>
 <div>
-<p class="font-label-lg text-label-lg text-on-surface">Marcelo Silva</p>
-<p class="font-body-sm text-body-sm text-secondary">Plano Ultra 4K</p>
+<p class="label-lg">Marcelo Silva</p>
+<p class="body-sm text-gold">Plano Ultra 4K</p>
 </div>
 </div>
 </div>
 </aside>
-<!-- TOP APP BAR (Visible on Main Catalog Views) -->
-<header class="sticky top-0 z-30 w-full bg-surface/90 backdrop-blur-md flex justify-between items-center px-4 py-3" id="main-topbar">
-<button class="p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" onclick="openDrawer()">
+<!-- TOP APP BAR -->
+<header class="top-bar" id="main-topbar">
+<button class="icon-btn" onclick="openDrawer()" style="margin-left: -8px;">
 <span class="material-symbols-outlined">menu</span>
 </button>
-<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight cursor-pointer" onclick="navigateTo('view-home')">TIKAPLAY</span>
-<button class="p-2 -mr-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" onclick="navigateTo('view-search')">
+<span class="brand-logo" onclick="navigateTo('view-home')">TIKAPLAY</span>
+<button class="icon-btn" onclick="navigateTo('view-search')" style="margin-right: -8px;">
 <span class="material-symbols-outlined">search</span>
 </button>
 </header>
-<!-- MAIN CONTENT CONTAINER -->
-<main class="pb-24" id="app-views">
-<!-- 1. VIEW: INÍCIO (view-home) -->
+<!-- MAIN CONTENT -->
+<main class="app-main" id="app-views">
+<!-- 1. VIEW: INÍCIO -->
 <section class="view-section" id="view-home">
-<!-- Hero Banner -->
-<div class="relative w-full h-[420px] overflow-hidden bg-surface-container-lowest">
-<div class="absolute inset-0 bg-gradient-to-br from-surface-container-high via-surface-container-lowest to-primary-container/25"></div>
-<div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(229,9,20,0.32),transparent_55%)]"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/60 to-transparent"></div>
-<div class="relative h-full flex flex-col justify-end p-5 gap-3">
-<div class="flex items-center gap-2">
-<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm">ORIGINAL TIKAPLAY</span>
-<span class="font-label-sm text-label-sm text-secondary">4K UHD • 2025</span>
+<div class="hero-section">
+<div class="hero-bg-1"></div>
+<div class="hero-bg-2"></div>
+<div class="hero-bg-3"></div>
+<div class="hero-content">
+<div class="hero-badges">
+<span class="badge-primary">ORIGINAL TIKAPLAY</span>
+<span class="label-sm text-gold">4K UHD • 2025</span>
 </div>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Protocolo Zero</h1>
-<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 max-w-md">
+<h1 class="headline-lg">Protocolo Zero</h1>
+<p class="body-md hero-desc">
             Quando um satélite militar desaparece da órbita, um ex-agente precisa decifrar uma conspiração global antes da contagem regressiva.
           </p>
-<div class="flex items-center gap-3 pt-1">
-<button class="flex-1 flex items-center justify-center gap-2 bg-primary-container hover:bg-primary-container/90 text-on-primary-container font-label-lg text-label-lg py-3 px-5 rounded-full active:scale-95 transition-all" onclick="openMoviePlayer('Protocolo Zero')">
+<div class="hero-actions">
+<button class="btn-primary flex-1" onclick="openMoviePlayer('Protocolo Zero')">
 <span class="material-symbols-outlined icon-filled">play_arrow</span>
 <span>Assistir Agora</span>
 </button>
-<button class="flex items-center justify-center gap-1.5 bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-lg text-label-lg py-3 px-4 rounded-full active:scale-95 transition-all" onclick="toggleMyList('Protocolo Zero', 'Filme')">
+<button class="btn-secondary" onclick="toggleMyList('Protocolo Zero', 'Filme')">
 <span class="material-symbols-outlined">add</span>
 <span>Minha Lista</span>
 </button>
@@ -251,519 +1120,522 @@
 </div>
 </div>
 <!-- Shelf: Continuar Assistindo -->
-<div class="mt-6 px-4">
-<div class="flex items-center justify-between mb-3">
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Continuar Assistindo</h2>
+<div class="shelf">
+<div class="shelf-header">
+<h2 class="headline-sm">Continuar Assistindo</h2>
 </div>
-<div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-<div class="w-44 shrink-0 bg-surface-container rounded-xl overflow-hidden active:scale-95 transition-all cursor-pointer" onclick="openMoviePlayer('Protocolo Zero')">
-<div class="relative h-24 bg-gradient-to-tr from-surface-container-highest to-primary-container/40 flex items-center justify-center">
-<span class="material-symbols-outlined text-on-surface/80 text-3xl">play_circle</span>
-<div class="absolute bottom-0 left-0 right-0 h-1 bg-surface-container-highest">
-<div class="h-full w-2/3 bg-primary-container"></div>
+<div class="card-row">
+<div class="continue-card" onclick="openMoviePlayer('Protocolo Zero')">
+<div class="continue-thumb grad-red">
+<span class="material-symbols-outlined" style="font-size: 32px; opacity: 0.85;">play_circle</span>
+<div class="progress-track"><div class="progress-fill" style="width: 66%;"></div></div>
 </div>
-</div>
-<div class="p-2.5">
-<p class="font-label-lg text-label-lg text-on-surface truncate">Protocolo Zero</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Restam 42 min</p>
+<div class="card-body">
+<p class="label-lg truncate">Protocolo Zero</p>
+<p class="body-sm text-secondary-color">Restam 42 min</p>
 </div>
 </div>
-<div class="w-44 shrink-0 bg-surface-container rounded-xl overflow-hidden active:scale-95 transition-all cursor-pointer" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')">
-<div class="relative h-24 bg-gradient-to-tr from-surface-container-highest to-tertiary-container/40 flex items-center justify-center">
-<span class="material-symbols-outlined text-on-surface/80 text-3xl">play_circle</span>
-<div class="absolute bottom-0 left-0 right-0 h-1 bg-surface-container-highest">
-<div class="h-full w-1/3 bg-primary-container"></div>
+<div class="continue-card" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')">
+<div class="continue-thumb grad-blue">
+<span class="material-symbols-outlined" style="font-size: 32px; opacity: 0.85;">play_circle</span>
+<div class="progress-track"><div class="progress-fill" style="width: 33%;"></div></div>
 </div>
-</div>
-<div class="p-2.5">
-<p class="font-label-lg text-label-lg text-on-surface truncate">Horizonte Sombrio</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">T1:E1 • 18 min</p>
+<div class="card-body">
+<p class="label-lg truncate">Horizonte Sombrio</p>
+<p class="body-sm text-secondary-color">T1:E1 • 18 min</p>
 </div>
 </div>
 </div>
 </div>
 <!-- Shelf: Eventos do Dia -->
-<div class="mt-6 px-4">
-<div class="flex items-center justify-between mb-3">
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Eventos do Dia</h2>
-<button class="font-label-md text-label-md text-primary-container flex items-center gap-0.5" onclick="navigateTo('view-grid-events')">
+<div class="shelf">
+<div class="shelf-header">
+<h2 class="headline-sm">Eventos do Dia</h2>
+<button class="see-more-btn" onclick="navigateTo('view-grid-events')">
 <span>Ver mais</span>
-<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
 </button>
 </div>
-<div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-<div class="w-60 shrink-0 bg-surface-container rounded-xl overflow-hidden active:scale-95 transition-all cursor-pointer" onclick="openLivePlayer('TIKA Sports 1 HD', 'Final da Copa: Brasil x Argentina')">
-<div class="relative h-32 bg-gradient-to-br from-tertiary-container/40 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-between">
-<div class="flex justify-between items-center">
-<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
-<span class="font-label-sm text-label-sm text-secondary">4K</span>
+<div class="card-row">
+<div class="event-card" onclick="openLivePlayer('TIKA Sports 1 HD', 'Final da Copa: Brasil x Argentina')">
+<div class="event-thumb grad-event-blue">
+<div class="event-top">
+<span class="badge-live">AO VIVO</span>
+<span class="label-sm text-gold">4K</span>
 </div>
-<p class="font-label-lg text-label-lg text-on-surface">Final da Copa: Brasil x Argentina</p>
+<p class="label-lg">Final da Copa: Brasil x Argentina</p>
 </div>
-<div class="p-2.5 flex items-center justify-between">
-<span class="font-body-sm text-body-sm text-on-surface-variant">TIKA Sports 1 HD</span>
-<span class="font-body-sm text-body-sm text-secondary">21:00</span>
+<div class="event-footer">
+<span class="body-sm text-secondary-color">TIKA Sports 1 HD</span>
+<span class="body-sm text-gold">21:00</span>
 </div>
 </div>
-<div class="w-60 shrink-0 bg-surface-container rounded-xl overflow-hidden active:scale-95 transition-all cursor-pointer" onclick="openLivePlayer('Arena Fight UHD', 'UFC Noite dos Campeões')">
-<div class="relative h-32 bg-gradient-to-br from-primary-container/35 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-between">
-<div class="flex justify-between items-center">
-<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
-<span class="font-label-sm text-label-sm text-secondary">HD</span>
+<div class="event-card" onclick="openLivePlayer('Arena Fight UHD', 'UFC Noite dos Campeões')">
+<div class="event-thumb grad-event-red">
+<div class="event-top">
+<span class="badge-live">AO VIVO</span>
+<span class="label-sm text-gold">HD</span>
 </div>
-<p class="font-label-lg text-label-lg text-on-surface">UFC Noite dos Campeões</p>
+<p class="label-lg">UFC Noite dos Campeões</p>
 </div>
-<div class="p-2.5 flex items-center justify-between">
-<span class="font-body-sm text-body-sm text-on-surface-variant">Arena Fight UHD</span>
-<span class="font-body-sm text-body-sm text-secondary">22:30</span>
+<div class="event-footer">
+<span class="body-sm text-secondary-color">Arena Fight UHD</span>
+<span class="body-sm text-gold">22:30</span>
 </div>
 </div>
 </div>
 </div>
 <!-- Shelf: Filmes Principais -->
-<div class="mt-6 px-4">
-<div class="flex items-center justify-between mb-3">
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Filmes Principais</h2>
-<button class="font-label-md text-label-md text-primary-container flex items-center gap-0.5" onclick="navigateTo('view-grid-movies')">
+<div class="shelf">
+<div class="shelf-header">
+<h2 class="headline-sm">Filmes Principais</h2>
+<button class="see-more-btn" onclick="navigateTo('view-grid-movies')">
 <span>Ver mais</span>
-<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
 </button>
 </div>
-<div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min • Ação', 'Quando um satélite militar desaparece da órbita, um ex-agente precisa decifrar uma conspiração global.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/40 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-secondary">4K UHD</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Protocolo Zero</p>
+<div class="card-row">
+<div class="poster-card" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min • Ação', 'Quando um satélite militar desaparece da órbita, um ex-agente precisa decifrar uma conspiração global.')">
+<div class="poster-box poster-red">
+<span class="label-sm text-gold">4K UHD</span>
+<p class="label-lg" style="line-height: 1.2;">Protocolo Zero</p>
 </div>
 </div>
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Em um futuro inundado, mergulhadores de elite buscam a última fonte de energia limpa.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/40 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-secondary">HD</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Cidade Submersa</p>
+<div class="poster-card" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Em um futuro inundado, mergulhadores de elite buscam a última fonte de energia limpa.')">
+<div class="poster-box poster-blue">
+<span class="label-sm text-gold">HD</span>
+<p class="label-lg" style="line-height: 1.2;">Cidade Submersa</p>
 </div>
 </div>
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Um ataque cibernético paralisa as maiores capitais e apenas uma analista tem a chave.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/50 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-secondary">4K UHD</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Código Vermelho</p>
+<div class="poster-card" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Um ataque cibernético paralisa as maiores capitais e apenas uma analista tem a chave.')">
+<div class="poster-box poster-gold">
+<span class="label-sm text-gold">4K UHD</span>
+<p class="label-lg" style="line-height: 1.2;">Código Vermelho</p>
 </div>
 </div>
 </div>
 </div>
 <!-- Shelf: Séries Principais -->
-<div class="mt-6 px-4">
-<div class="flex items-center justify-between mb-3">
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Séries Principais</h2>
-<button class="font-label-md text-label-md text-primary-container flex items-center gap-0.5" onclick="navigateTo('view-grid-series')">
+<div class="shelf">
+<div class="shelf-header">
+<h2 class="headline-sm">Séries Principais</h2>
+<button class="see-more-btn" onclick="navigateTo('view-grid-series')">
 <span>Ver mais</span>
-<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
 </button>
 </div>
-<div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada • Sci-Fi', 'Uma estação de pesquisa no ártico recebe uma transmissão impossível vinda das profundezas.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/45 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-primary-container">NOVA</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Horizonte Sombrio</p>
+<div class="card-row">
+<div class="poster-card" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada • Sci-Fi', 'Uma estação de pesquisa no ártico recebe uma transmissão impossível vinda das profundezas.')">
+<div class="poster-box poster-blue">
+<span class="label-sm text-primary-color">NOVA</span>
+<p class="label-lg" style="line-height: 1.2;">Horizonte Sombrio</p>
 </div>
 </div>
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas • Drama', 'Segredos corporativos e traições familiares ameaçam o maior conglomerado de mídia do país.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-secondary">TOP 10</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Império de Vidro</p>
+<div class="poster-card" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas • Drama', 'Segredos corporativos e traições familiares ameaçam o maior conglomerado de mídia do país.')">
+<div class="poster-box poster-gold">
+<span class="label-sm text-gold">TOP 10</span>
+<p class="label-lg" style="line-height: 1.2;">Império de Vidro</p>
 </div>
 </div>
-<div class="w-32 shrink-0 cursor-pointer active:scale-95 transition-all" onclick="openSeriesDetail('Rastro Oculto', '2025 • 1 Temporada • Crime', 'Dois detetives investigam uma série de desaparecimentos ligados a um aplicativo anônimo.')">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/35 via-surface-container-high to-surface-container-lowest p-3 flex flex-col justify-end">
-<span class="font-label-sm text-label-sm text-secondary">4K UHD</span>
-<p class="font-label-lg text-label-lg text-on-surface leading-tight">Rastro Oculto</p>
+<div class="poster-card" onclick="openSeriesDetail('Rastro Oculto', '2025 • 1 Temporada • Crime', 'Dois detetives investigam uma série de desaparecimentos ligados a um aplicativo anônimo.')">
+<div class="poster-box poster-red">
+<span class="label-sm text-gold">4K UHD</span>
+<p class="label-lg" style="line-height: 1.2;">Rastro Oculto</p>
 </div>
 </div>
 </div>
 </div>
 </section>
-<!-- 2. VIEW: CANAIS AO VIVO (view-live) -->
-<section class="view-section hidden px-4 pt-3" id="view-live">
-<div class="flex items-center justify-between mb-4">
-<h1 class="font-headline-md text-headline-md text-on-surface">Canais ao Vivo</h1>
-<span class="px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<!-- 2. VIEW: CANAIS AO VIVO -->
+<section class="view-section page-pad hidden" id="view-live">
+<div class="page-header">
+<h1 class="headline-md">Canais ao Vivo</h1>
+<span class="status-pill">
+<span class="pulse-dot"></span>
           142 online
         </span>
 </div>
-<!-- Filter Chips -->
-<div class="flex gap-2 overflow-x-auto no-scrollbar pb-3">
-<button class="chip-btn px-4 py-1.5 rounded-full bg-on-surface text-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Todos</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">4K UHD</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Esportes</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Notícias</button>
+<div class="chip-row">
+<button class="chip active" onclick="filterChip(this)">Todos</button>
+<button class="chip" onclick="filterChip(this)">4K UHD</button>
+<button class="chip" onclick="filterChip(this)">Esportes</button>
+<button class="chip" onclick="filterChip(this)">Notícias</button>
 </div>
-<!-- Live Shelves -->
-<div class="mt-4 space-y-6">
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 24px;">
 <div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Eventos do Dia</h2>
-<div class="grid grid-cols-1 gap-3">
-<div class="bg-surface-container rounded-xl p-3 flex items-center gap-3 active:scale-95 transition-all cursor-pointer" onclick="openLivePlayer('TIKA Sports 1 HD', 'Final da Copa: Brasil x Argentina')">
-<div class="w-28 h-16 rounded-lg bg-gradient-to-br from-primary-container/40 to-surface-container-highest flex items-center justify-center shrink-0">
-<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
+<h2 class="headline-sm" style="margin-bottom: 12px;">Eventos do Dia</h2>
+<div class="grid-1">
+<div class="live-row-card" onclick="openLivePlayer('TIKA Sports 1 HD', 'Final da Copa: Brasil x Argentina')">
+<div class="live-row-thumb">
+<span class="badge-live">AO VIVO</span>
 </div>
-<div class="flex-1 min-w-0">
-<p class="font-label-lg text-label-lg text-on-surface truncate">TIKA Sports 1 HD</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Final da Copa: Brasil x Argentina</p>
-<div class="w-full h-1 bg-surface-container-highest rounded-full mt-2"><div class="w-3/4 h-full bg-primary-container rounded-full"></div></div>
+<div style="flex: 1; min-width: 0;">
+<p class="label-lg truncate">TIKA Sports 1 HD</p>
+<p class="body-sm text-secondary-color truncate">Final da Copa: Brasil x Argentina</p>
+<div style="width: 100%; height: 4px; background-color: var(--bg-surface-highest); border-radius: 9999px; margin-top: 8px;">
+<div style="width: 75%; height: 100%; background-color: var(--primary); border-radius: 9999px;"></div>
+</div>
 </div>
 </div>
 </div>
 </div>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Canais 4K &amp; Notícias</h2>
-<div class="grid grid-cols-2 gap-3">
-<div class="bg-surface-container rounded-xl p-3 active:scale-95 transition-all cursor-pointer" onclick="openLivePlayer('TIKA Cinema 4K', 'Especial Ficção Científica')">
-<div class="h-20 rounded-lg bg-gradient-to-tr from-tertiary-container/35 to-surface-container-highest mb-2 p-2 flex justify-between items-start">
-<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
-<span class="font-label-sm text-label-sm text-secondary">4K</span>
+<h2 class="headline-sm" style="margin-bottom: 12px;">Canais 4K &amp; Notícias</h2>
+<div class="grid-2">
+<div class="channel-card" onclick="openLivePlayer('TIKA Cinema 4K', 'Especial Ficção Científica')">
+<div class="channel-thumb grad-blue">
+<span class="badge-live">AO VIVO</span>
+<span class="label-sm text-gold">4K</span>
 </div>
-<p class="font-label-lg text-label-lg text-on-surface truncate">TIKA Cinema 4K</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Especial Sci-Fi</p>
+<p class="label-lg truncate">TIKA Cinema 4K</p>
+<p class="body-sm text-secondary-color truncate">Especial Sci-Fi</p>
 </div>
-<div class="bg-surface-container rounded-xl p-3 active:scale-95 transition-all cursor-pointer" onclick="openLivePlayer('Brasil News 24h', 'Jornal da Noite ao Vivo')">
-<div class="h-20 rounded-lg bg-gradient-to-tr from-secondary-container/35 to-surface-container-highest mb-2 p-2 flex justify-between items-start">
-<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
-<span class="font-label-sm text-label-sm text-secondary">HD</span>
+<div class="channel-card" onclick="openLivePlayer('Brasil News 24h', 'Jornal da Noite ao Vivo')">
+<div class="channel-thumb poster-gold">
+<span class="badge-live">AO VIVO</span>
+<span class="label-sm text-gold">HD</span>
 </div>
-<p class="font-label-lg text-label-lg text-on-surface truncate">Brasil News 24h</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Jornal da Noite</p>
+<p class="label-lg truncate">Brasil News 24h</p>
+<p class="body-sm text-secondary-color truncate">Jornal da Noite</p>
 </div>
 </div>
 </div>
 </div>
 </section>
-<!-- 3. VIEW: FILMES (view-movies) -->
+<!-- 3. VIEW: FILMES -->
 <section class="view-section hidden" id="view-movies">
-<div class="relative h-64 bg-gradient-to-br from-primary-container/35 via-surface-container-high to-surface flex flex-col justify-end p-4">
-<span class="font-label-sm text-label-sm text-secondary mb-1">DESTAQUE EM FILMES</span>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Código Vermelho</h1>
-<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">2025 • Suspense • 4K UHD</p>
-<button class="w-max flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg text-label-lg py-2 px-5 rounded-full active:scale-95 transition-all" onclick="openMoviePlayer('Código Vermelho')">
+<div class="featured-banner featured-red">
+<span class="label-sm text-gold" style="margin-bottom: 4px;">DESTAQUE EM FILMES</span>
+<h1 class="headline-lg">Código Vermelho</h1>
+<p class="body-sm text-secondary-color" style="margin-bottom: 12px;">2025 • Suspense • 4K UHD</p>
+<button class="btn-primary" onclick="openMoviePlayer('Código Vermelho')" style="width: max-content; padding: 8px 20px;">
 <span class="material-symbols-outlined icon-filled">play_arrow</span>
 <span>Assistir</span>
 </button>
 </div>
-<div class="px-4 mt-6 space-y-6">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Lançamentos</h2>
-<div class="flex gap-3 overflow-x-auto no-scrollbar">
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/40 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min • Ação', 'Conspiração orbital de tirar o fôlego.')"><span class="font-label-lg text-label-lg">Protocolo Zero</span></div>
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Ataque cibernético em escala global.')"><span class="font-label-lg text-label-lg">Código Vermelho</span></div>
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/40 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Última Fronteira', '2025 • 1h 52min • Ação', 'Sobrevivência extrema no deserto gelado.')"><span class="font-label-lg text-label-lg">Última Fronteira</span></div>
+<div class="shelf">
+<h2 class="headline-sm" style="margin-bottom: 12px;">Lançamentos</h2>
+<div class="card-row">
+<div class="poster-card" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min • Ação', 'Conspiração orbital de tirar o fôlego.')">
+<div class="poster-box poster-red"><span class="label-lg">Protocolo Zero</span></div>
+</div>
+<div class="poster-card" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Ataque cibernético em escala global.')">
+<div class="poster-box poster-gold"><span class="label-lg">Código Vermelho</span></div>
+</div>
+<div class="poster-card" onclick="openMovieDetail('Última Fronteira', '2025 • 1h 52min • Ação', 'Sobrevivência extrema no deserto gelado.')">
+<div class="poster-box poster-blue"><span class="label-lg">Última Fronteira</span></div>
 </div>
 </div>
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Ação &amp; Suspense</h2>
-<div class="flex gap-3 overflow-x-auto no-scrollbar">
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/35 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Mergulhadores em busca de energia limpa.')"><span class="font-label-lg text-label-lg">Cidade Submersa</span></div>
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/30 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Sombra Urbana', '2024 • 1h 48min • Suspense', 'Perseguição noturna pelas ruas de São Paulo.')"><span class="font-label-lg text-label-lg">Sombra Urbana</span></div>
+</div>
+<div class="shelf">
+<h2 class="headline-sm" style="margin-bottom: 12px;">Ação &amp; Suspense</h2>
+<div class="card-row">
+<div class="poster-card" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Mergulhadores em busca de energia limpa.')">
+<div class="poster-box poster-blue"><span class="label-lg">Cidade Submersa</span></div>
+</div>
+<div class="poster-card" onclick="openMovieDetail('Sombra Urbana', '2024 • 1h 48min • Suspense', 'Perseguição noturna pelas ruas de São Paulo.')">
+<div class="poster-box poster-red"><span class="label-lg">Sombra Urbana</span></div>
 </div>
 </div>
 </div>
 </section>
-<!-- 4. VIEW: SÉRIES (view-series) -->
+<!-- 4. VIEW: SÉRIES -->
 <section class="view-section hidden" id="view-series">
-<div class="relative h-64 bg-gradient-to-br from-tertiary-container/40 via-surface-container-high to-surface flex flex-col justify-end p-4">
-<span class="font-label-sm text-label-sm text-primary-container mb-1">SÉRIE ORIGINAL</span>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Horizonte Sombrio</h1>
-<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Temporada 1 • 8 Episódios • Sci-Fi</p>
-<button class="w-max flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg text-label-lg py-2 px-5 rounded-full active:scale-95 transition-all" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')">
+<div class="featured-banner featured-blue">
+<span class="label-sm text-primary-color" style="margin-bottom: 4px;">SÉRIE ORIGINAL</span>
+<h1 class="headline-lg">Horizonte Sombrio</h1>
+<p class="body-sm text-secondary-color" style="margin-bottom: 12px;">Temporada 1 • 8 Episódios • Sci-Fi</p>
+<button class="btn-primary" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')" style="width: max-content; padding: 8px 20px;">
 <span class="material-symbols-outlined icon-filled">play_arrow</span>
 <span>Assistir T1:E1</span>
 </button>
 </div>
-<div class="px-4 mt-6 space-y-6">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Séries em Alta</h2>
-<div class="flex gap-3 overflow-x-auto no-scrollbar">
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada • Sci-Fi', 'Transmissão misteriosa no ártico.')"><span class="font-label-lg text-label-lg">Horizonte Sombrio</span></div>
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas • Drama', 'Poder e traição na mídia.')"><span class="font-label-lg text-label-lg">Império de Vidro</span></div>
-<div class="w-32 shrink-0 aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/35 to-surface-container p-3 flex items-end cursor-pointer" onclick="openSeriesDetail('Rastro Oculto', '2025 • 1 Temporada • Crime', 'Mistério ligado a um app anônimo.')"><span class="font-label-lg text-label-lg">Rastro Oculto</span></div>
+<div class="shelf">
+<h2 class="headline-sm" style="margin-bottom: 12px;">Séries em Alta</h2>
+<div class="card-row">
+<div class="poster-card" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada • Sci-Fi', 'Transmissão misteriosa no ártico.')">
+<div class="poster-box poster-blue"><span class="label-lg">Horizonte Sombrio</span></div>
+</div>
+<div class="poster-card" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas • Drama', 'Poder e traição na mídia.')">
+<div class="poster-box poster-gold"><span class="label-lg">Império de Vidro</span></div>
+</div>
+<div class="poster-card" onclick="openSeriesDetail('Rastro Oculto', '2025 • 1 Temporada • Crime', 'Mistério ligado a um app anônimo.')">
+<div class="poster-box poster-red"><span class="label-lg">Rastro Oculto</span></div>
 </div>
 </div>
 </div>
 </section>
-<!-- 5. VIEW: MINHA LISTA (view-mylist) -->
-<section class="view-section hidden px-4 pt-3" id="view-mylist">
-<h1 class="font-headline-md text-headline-md text-on-surface mb-4">Minha Lista</h1>
-<div class="flex gap-2 overflow-x-auto no-scrollbar pb-4">
-<button class="chip-btn px-4 py-1.5 rounded-full bg-on-surface text-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Todos</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Filmes</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Séries</button>
-<button class="chip-btn px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0" onclick="filterChip(this)">Canais</button>
+<!-- 5. VIEW: MINHA LISTA -->
+<section class="view-section page-pad hidden" id="view-mylist">
+<h1 class="headline-md" style="margin-bottom: 16px;">Minha Lista</h1>
+<div class="chip-row" style="padding-bottom: 16px;">
+<button class="chip active" onclick="filterChip(this)">Todos</button>
+<button class="chip" onclick="filterChip(this)">Filmes</button>
+<button class="chip" onclick="filterChip(this)">Séries</button>
+<button class="chip" onclick="filterChip(this)">Canais</button>
 </div>
-<div class="grid grid-cols-2 gap-3" id="mylist-grid">
-<!-- Populated by JS -->
-</div>
+<div class="grid-2" id="mylist-grid"></div>
 </section>
-<!-- 6. VIEW: BUSCA & RESULTADOS (view-search) -->
-<section class="view-section hidden px-4 pt-3" id="view-search">
-<div class="flex items-center gap-2 mb-4">
-<button class="p-2 -ml-2 rounded-full text-on-surface hover:bg-surface-container-high active:scale-95" onclick="goBack()">
+<!-- 6. VIEW: BUSCA -->
+<section class="view-section page-pad hidden" id="view-search">
+<div class="page-header-back">
+<button class="icon-btn" onclick="goBack()" style="margin-left: -8px;">
 <span class="material-symbols-outlined">arrow_back</span>
 </button>
-<div class="flex-1 relative">
-<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-xl">search</span>
-<input class="w-full bg-surface-container-high text-on-surface placeholder-on-surface-variant/70 rounded-full pl-10 pr-4 py-2 font-body-md text-body-md border-none focus:ring-2 focus:ring-primary-container" id="search-input" oninput="performSearch(this.value)" placeholder="Buscar filmes, séries, canais..." type="text"/>
+<div class="search-bar-wrap">
+<span class="material-symbols-outlined search-icon">search</span>
+<input class="search-input" id="search-input" oninput="performSearch(this.value)" placeholder="Buscar filmes, séries, canais..." type="text"/>
 </div>
 </div>
-<div class="grid grid-cols-2 gap-3" id="search-results">
-<!-- Populated by JS -->
-</div>
+<div class="grid-2" id="search-results"></div>
 </section>
-<!-- 7. GRADES COMPLETAS (Events, Movies, Series) -->
-<section class="view-section hidden px-4 pt-3" id="view-grid-events">
-<div class="flex items-center gap-2 mb-4">
-<button class="p-2 -ml-2 rounded-full text-on-surface hover:bg-surface-container-high" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<h1 class="font-headline-md text-headline-md text-on-surface">Eventos do Dia</h1>
+<!-- 7. GRADES COMPLETAS -->
+<section class="view-section page-pad hidden" id="view-grid-events">
+<div class="page-header-back">
+<button class="icon-btn" onclick="goBack()" style="margin-left: -8px;"><span class="material-symbols-outlined">arrow_back</span></button>
+<h1 class="headline-md">Eventos do Dia</h1>
 </div>
-<div class="grid grid-cols-2 gap-3">
-<div class="bg-surface-container rounded-xl p-3 cursor-pointer" onclick="openLivePlayer('TIKA Sports 1 HD', 'Brasil x Argentina')">
-<div class="h-24 rounded-lg bg-primary-container/30 mb-2 p-2"><span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span></div>
-<p class="font-label-lg text-label-lg">Brasil x Argentina</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">TIKA Sports 1</p>
+<div class="grid-2">
+<div class="channel-card" onclick="openLivePlayer('TIKA Sports 1 HD', 'Brasil x Argentina')">
+<div class="channel-thumb grad-event-red"><span class="badge-live">AO VIVO</span></div>
+<p class="label-lg">Brasil x Argentina</p>
+<p class="body-sm text-secondary-color">TIKA Sports 1</p>
 </div>
-<div class="bg-surface-container rounded-xl p-3 cursor-pointer" onclick="openLivePlayer('Arena Fight UHD', 'UFC Noite dos Campeões')">
-<div class="h-24 rounded-lg bg-tertiary-container/30 mb-2 p-2"><span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span></div>
-<p class="font-label-lg text-label-lg">UFC Campeões</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Arena Fight</p>
+<div class="channel-card" onclick="openLivePlayer('Arena Fight UHD', 'UFC Noite dos Campeões')">
+<div class="channel-thumb grad-event-blue"><span class="badge-live">AO VIVO</span></div>
+<p class="label-lg">UFC Campeões</p>
+<p class="body-sm text-secondary-color">Arena Fight</p>
 </div>
 </div>
 </section>
-<section class="view-section hidden px-4 pt-3" id="view-grid-movies">
-<div class="flex items-center gap-2 mb-4">
-<button class="p-2 -ml-2 rounded-full text-on-surface hover:bg-surface-container-high" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<h1 class="font-headline-md text-headline-md text-on-surface">Filmes Principais</h1>
+<section class="view-section page-pad hidden" id="view-grid-movies">
+<div class="page-header-back">
+<button class="icon-btn" onclick="goBack()" style="margin-left: -8px;"><span class="material-symbols-outlined">arrow_back</span></button>
+<h1 class="headline-md">Filmes Principais</h1>
 </div>
-<div class="grid grid-cols-2 gap-3">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-primary-container/40 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min', 'Conspiração orbital.')"><span class="font-label-lg text-label-lg">Protocolo Zero</span></div>
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/40 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min', 'Futuro inundado.')"><span class="font-label-lg text-label-lg">Cidade Submersa</span></div>
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min', 'Ataque cibernético.')"><span class="font-label-lg text-label-lg">Código Vermelho</span></div>
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-surface-container-highest to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Última Fronteira', '2025 • 1h 52min', 'Sobrevivência extrema.')"><span class="font-label-lg text-label-lg">Última Fronteira</span></div>
-</div>
-</section>
-<section class="view-section hidden px-4 pt-3" id="view-grid-series">
-<div class="flex items-center gap-2 mb-4">
-<button class="p-2 -ml-2 rounded-full text-on-surface hover:bg-surface-container-high" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<h1 class="font-headline-md text-headline-md text-on-surface">Séries Principais</h1>
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada', 'Mistério no ártico.')"><span class="font-label-lg text-label-lg">Horizonte Sombrio</span></div>
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas', 'Drama corporativo.')"><span class="font-label-lg text-label-lg">Império de Vidro</span></div>
+<div class="grid-2">
+<div class="poster-box poster-red" onclick="openMovieDetail('Protocolo Zero', '2025 • 2h 14min', 'Conspiração orbital.')" style="cursor: pointer;"><span class="label-lg">Protocolo Zero</span></div>
+<div class="poster-box poster-blue" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min', 'Futuro inundado.')" style="cursor: pointer;"><span class="label-lg">Cidade Submersa</span></div>
+<div class="poster-box poster-gold" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min', 'Ataque cibernético.')" style="cursor: pointer;"><span class="label-lg">Código Vermelho</span></div>
+<div class="poster-box poster-dark" onclick="openMovieDetail('Última Fronteira', '2025 • 1h 52min', 'Sobrevivência extrema.')" style="cursor: pointer;"><span class="label-lg">Última Fronteira</span></div>
 </div>
 </section>
-<!-- 8. DETALHES DO FILME (view-detail-movie) -->
+<section class="view-section page-pad hidden" id="view-grid-series">
+<div class="page-header-back">
+<button class="icon-btn" onclick="goBack()" style="margin-left: -8px;"><span class="material-symbols-outlined">arrow_back</span></button>
+<h1 class="headline-md">Séries Principais</h1>
+</div>
+<div class="grid-2">
+<div class="poster-box poster-blue" onclick="openSeriesDetail('Horizonte Sombrio', '2025 • 1 Temporada', 'Mistério no ártico.')" style="cursor: pointer;"><span class="label-lg">Horizonte Sombrio</span></div>
+<div class="poster-box poster-gold" onclick="openSeriesDetail('Império de Vidro', '2024 • 2 Temporadas', 'Drama corporativo.')" style="cursor: pointer;"><span class="label-lg">Império de Vidro</span></div>
+</div>
+</section>
+<!-- 8. DETALHES DO FILME -->
 <section class="view-section hidden" id="view-detail-movie">
-<div class="relative h-60 bg-gradient-to-br from-primary-container/40 via-surface-container-high to-surface p-4 flex flex-col justify-between">
-<button class="w-10 h-10 rounded-full bg-surface/60 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-95" onclick="goBack()">
+<div class="detail-hero featured-red">
+<button class="back-circle-btn" onclick="goBack()">
 <span class="material-symbols-outlined">arrow_back</span>
 </button>
 <div>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface" id="detail-movie-title">Protocolo Zero</h1>
-<p class="font-body-sm text-body-sm text-secondary" id="detail-movie-meta">2025 • 2h 14min • Ação</p>
+<h1 class="headline-lg" id="detail-movie-title">Protocolo Zero</h1>
+<p class="body-sm text-gold" id="detail-movie-meta">2025 • 2h 14min • Ação</p>
 </div>
 </div>
-<div class="p-4 space-y-4">
-<div class="flex gap-3">
-<button class="flex-1 flex items-center justify-center gap-2 bg-primary-container text-on-primary-container font-label-lg text-label-lg py-3 rounded-full active:scale-95" onclick="openMoviePlayer(document.getElementById('detail-movie-title').innerText)">
+<div class="detail-body">
+<div style="display: flex; gap: 12px;">
+<button class="btn-primary flex-1" onclick="openMoviePlayer(document.getElementById('detail-movie-title').innerText)">
 <span class="material-symbols-outlined icon-filled">play_arrow</span>
 <span>Assistir Agora</span>
 </button>
-<button class="px-4 py-3 rounded-full bg-surface-container-high text-on-surface font-label-lg text-label-lg active:scale-95" onclick="toggleMyList(document.getElementById('detail-movie-title').innerText, 'Filme')">+ Minha Lista</button>
+<button class="btn-secondary" onclick="toggleMyList(document.getElementById('detail-movie-title').innerText, 'Filme')">+ Minha Lista</button>
 </div>
-<p class="font-body-md text-body-md text-on-surface-variant" id="detail-movie-synopsis">Sinopse do filme selecionado.</p>
+<p class="body-md text-secondary-color" id="detail-movie-synopsis">Sinopse do filme selecionado.</p>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Títulos Semelhantes</h2>
-<div class="grid grid-cols-2 gap-3">
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-secondary-container/45 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Ataque cibernético em escala global.')"><span class="font-label-lg text-label-lg">Código Vermelho</span></div>
-<div class="aspect-[2/3] rounded-xl bg-gradient-to-b from-tertiary-container/40 to-surface-container p-3 flex items-end cursor-pointer" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Em um futuro inundado, mergulhadores buscam energia.')"><span class="font-label-lg text-label-lg">Cidade Submersa</span></div>
+<h2 class="headline-sm" style="margin-bottom: 12px;">Títulos Semelhantes</h2>
+<div class="grid-2">
+<div class="poster-box poster-gold" onclick="openMovieDetail('Código Vermelho', '2025 • 2h 05min • Suspense', 'Ataque cibernético em escala global.')" style="cursor: pointer;"><span class="label-lg">Código Vermelho</span></div>
+<div class="poster-box poster-blue" onclick="openMovieDetail('Cidade Submersa', '2024 • 1h 58min • Ficção', 'Em um futuro inundado, mergulhadores buscam energia.')" style="cursor: pointer;"><span class="label-lg">Cidade Submersa</span></div>
 </div>
 </div>
 </div>
 </section>
-<!-- 9. DETALHES DA SÉRIE (view-detail-series) -->
+<!-- 9. DETALHES DA SÉRIE -->
 <section class="view-section hidden" id="view-detail-series">
-<div class="relative h-60 bg-gradient-to-br from-tertiary-container/40 via-surface-container-high to-surface p-4 flex flex-col justify-between">
-<button class="w-10 h-10 rounded-full bg-surface/60 backdrop-blur-md flex items-center justify-center text-on-surface active:scale-95" onclick="goBack()">
+<div class="detail-hero featured-blue">
+<button class="back-circle-btn" onclick="goBack()">
 <span class="material-symbols-outlined">arrow_back</span>
 </button>
 <div>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface" id="detail-series-title">Horizonte Sombrio</h1>
-<p class="font-body-sm text-body-sm text-secondary" id="detail-series-meta">2025 • 1 Temporada • Sci-Fi</p>
+<h1 class="headline-lg" id="detail-series-title">Horizonte Sombrio</h1>
+<p class="body-sm text-gold" id="detail-series-meta">2025 • 1 Temporada • Sci-Fi</p>
 </div>
 </div>
-<div class="p-4 space-y-4">
-<div class="flex gap-3">
-<button class="flex-1 flex items-center justify-center gap-2 bg-primary-container text-on-primary-container font-label-lg text-label-lg py-3 rounded-full active:scale-95" onclick="openSeriesPlayer(document.getElementById('detail-series-title').innerText, 'T1:E1 • O Sinal do Abismo')">
+<div class="detail-body">
+<div style="display: flex; gap: 12px;">
+<button class="btn-primary flex-1" onclick="openSeriesPlayer(document.getElementById('detail-series-title').innerText, 'T1:E1 • O Sinal do Abismo')">
 <span class="material-symbols-outlined icon-filled">play_arrow</span>
 <span>Assistir Agora</span>
 </button>
-<button class="px-4 py-3 rounded-full bg-surface-container-high text-on-surface font-label-lg text-label-lg active:scale-95" onclick="toggleMyList(document.getElementById('detail-series-title').innerText, 'Série')">+ Minha Lista</button>
+<button class="btn-secondary" onclick="toggleMyList(document.getElementById('detail-series-title').innerText, 'Série')">+ Minha Lista</button>
 </div>
-<p class="font-body-md text-body-md text-on-surface-variant" id="detail-series-synopsis">Sinopse da série.</p>
+<p class="body-md text-secondary-color" id="detail-series-synopsis">Sinopse da série.</p>
 <div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Temporada 1</h2>
-<div class="space-y-2.5">
-<div class="bg-surface-container p-3 rounded-xl flex items-center gap-3 cursor-pointer active:scale-95" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')">
-<div class="w-24 h-14 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0"><span class="material-symbols-outlined">play_arrow</span></div>
+<h2 class="headline-sm" style="margin-bottom: 12px;">Temporada 1</h2>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div class="episode-card" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E1 • O Sinal do Abismo')">
+<div class="episode-thumb"><span class="material-symbols-outlined">play_arrow</span></div>
 <div>
-<p class="font-label-lg text-label-lg text-on-surface">1. O Sinal do Abismo</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">48 min</p>
+<p class="label-lg">1. O Sinal do Abismo</p>
+<p class="body-sm text-secondary-color">48 min</p>
 </div>
 </div>
-<div class="bg-surface-container p-3 rounded-xl flex items-center gap-3 cursor-pointer active:scale-95" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')">
-<div class="w-24 h-14 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0"><span class="material-symbols-outlined">play_arrow</span></div>
+<div class="episode-card" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')">
+<div class="episode-thumb"><span class="material-symbols-outlined">play_arrow</span></div>
 <div>
-<p class="font-label-lg text-label-lg text-on-surface">2. Gelo Profundo</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">45 min</p>
+<p class="label-lg">2. Gelo Profundo</p>
+<p class="body-sm text-secondary-color">45 min</p>
 </div>
 </div>
 </div>
 </div>
 </div>
 </section>
-<!-- 10. PLAYER: FILME (view-player-movie) -->
+<!-- 10. PLAYER: FILME -->
 <section class="view-section hidden" id="view-player-movie">
-<div class="relative w-full aspect-video bg-surface-container-lowest flex flex-col justify-between p-3">
-<div class="flex justify-between items-center z-10">
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="openFullscreen('view-player-movie')"><span class="material-symbols-outlined">fullscreen</span></button>
+<div class="player-box">
+<div class="player-top">
+<button class="back-circle-btn" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
+<button class="back-circle-btn" onclick="openFullscreen('view-player-movie')"><span class="material-symbols-outlined">fullscreen</span></button>
 </div>
-<div class="flex items-center justify-center gap-6 z-10">
-<button class="p-2 text-on-surface active:scale-90" onclick="showToast('-10s')"><span class="material-symbols-outlined text-3xl">replay_10</span></button>
-<button class="w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-90" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled text-3xl">pause</span></button>
-<button class="p-2 text-on-surface active:scale-90" onclick="showToast('+10s')"><span class="material-symbols-outlined text-3xl">forward_10</span></button>
+<div class="player-controls">
+<button onclick="showToast('-10s')"><span class="material-symbols-outlined" style="font-size: 30px;">replay_10</span></button>
+<button class="play-circle-btn" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled" style="font-size: 30px;">pause</span></button>
+<button onclick="showToast('+10s')"><span class="material-symbols-outlined" style="font-size: 30px;">forward_10</span></button>
 </div>
-<div class="z-10">
-<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden"><div class="w-1/2 h-full bg-primary-container"></div></div>
+<div class="player-progress-bar"><div class="progress-fill" style="width: 50%;"></div></div>
 </div>
+<div class="detail-body">
+<h1 class="headline-md" id="player-movie-title">Protocolo Zero</h1>
+<div style="display: flex; gap: 8px;">
+<button class="chip" onclick="toggleMyList(document.getElementById('player-movie-title').innerText, 'Filme')">+ Minha Lista</button>
+<button class="chip" onclick="showToast('Áudio: Português (5.1) | Legenda: Desativada')">Áudio e Legendas</button>
 </div>
-<div class="p-4 space-y-4">
-<h1 class="font-headline-md text-headline-md text-on-surface" id="player-movie-title">Protocolo Zero</h1>
-<div class="flex gap-2">
-<button class="px-4 py-2 rounded-full bg-surface-container-high font-label-md text-label-md" onclick="toggleMyList(document.getElementById('player-movie-title').innerText, 'Filme')">+ Minha Lista</button>
-<button class="px-4 py-2 rounded-full bg-surface-container-high font-label-md text-label-md" onclick="showToast('Áudio: Português (5.1) | Legenda: Desativada')">Áudio e Legendas</button>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant">Um ex-agente precisa decifrar uma conspiração global antes da contagem regressiva.</p>
+<p class="body-md text-secondary-color">Um ex-agente precisa decifrar uma conspiração global antes da contagem regressiva.</p>
 </div>
 </section>
-<!-- 11. PLAYER: SÉRIE (view-player-series) -->
+<!-- 11. PLAYER: SÉRIE -->
 <section class="view-section hidden" id="view-player-series">
-<div class="relative w-full aspect-video bg-surface-container-lowest flex flex-col justify-between p-3">
-<div class="flex justify-between items-center">
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="openFullscreen('view-player-series')"><span class="material-symbols-outlined">fullscreen</span></button>
+<div class="player-box">
+<div class="player-top">
+<button class="back-circle-btn" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
+<button class="back-circle-btn" onclick="openFullscreen('view-player-series')"><span class="material-symbols-outlined">fullscreen</span></button>
 </div>
-<div class="flex items-center justify-center gap-6">
-<button class="p-2 text-on-surface" onclick="showToast('-10s')"><span class="material-symbols-outlined text-3xl">replay_10</span></button>
-<button class="w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled text-3xl">pause</span></button>
-<button class="p-2 text-on-surface" onclick="showToast('+10s')"><span class="material-symbols-outlined text-3xl">forward_10</span></button>
+<div class="player-controls">
+<button onclick="showToast('-10s')"><span class="material-symbols-outlined" style="font-size: 30px;">replay_10</span></button>
+<button class="play-circle-btn" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled" style="font-size: 30px;">pause</span></button>
+<button onclick="showToast('+10s')"><span class="material-symbols-outlined" style="font-size: 30px;">forward_10</span></button>
 </div>
-<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden"><div class="w-1/3 h-full bg-primary-container"></div></div>
+<div class="player-progress-bar"><div class="progress-fill" style="width: 33%;"></div></div>
 </div>
-<div class="p-4 space-y-4">
+<div class="detail-body">
 <div>
-<p class="font-label-sm text-label-sm text-primary-container" id="player-series-name">HORIZONTE SOMBRIO</p>
-<h1 class="font-headline-sm text-headline-sm text-on-surface" id="player-series-ep">T1:E1 • O Sinal do Abismo</h1>
+<p class="label-sm text-primary-color" id="player-series-name">HORIZONTE SOMBRIO</p>
+<h1 class="headline-sm" id="player-series-ep">T1:E1 • O Sinal do Abismo</h1>
 </div>
-<div class="flex gap-2">
-<button class="px-4 py-2 rounded-full bg-surface-container-high font-label-md text-label-md" onclick="showToast('Lista de episódios abaixo')">Episódios</button>
-<button class="px-4 py-2 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')">Próximo Episódio</button>
+<div style="display: flex; gap: 8px;">
+<button class="chip" onclick="showToast('Lista de episódios abaixo')">Episódios</button>
+<button class="chip" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')" style="background-color: var(--primary); color: var(--on-primary);">Próximo Episódio</button>
 </div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Próximos Episódios (Temporada 1)</h2>
-<div class="bg-surface-container p-3 rounded-xl flex items-center justify-between cursor-pointer" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')">
-<div><p class="font-label-lg text-label-lg">2. Gelo Profundo</p><p class="font-body-sm text-body-sm text-on-surface-variant">45 min</p></div>
+<h2 class="headline-sm">Próximos Episódios (Temporada 1)</h2>
+<div class="episode-card" onclick="openSeriesPlayer('Horizonte Sombrio', 'T1:E2 • Gelo Profundo')" style="justify-content: space-between;">
+<div>
+<p class="label-lg">2. Gelo Profundo</p>
+<p class="body-sm text-secondary-color">45 min</p>
+</div>
 <span class="material-symbols-outlined">play_circle</span>
 </div>
 </div>
 </section>
-<!-- 12. PLAYER: AO VIVO (view-player-live) -->
+<!-- 12. PLAYER: AO VIVO -->
 <section class="view-section hidden" id="view-player-live">
-<div class="relative w-full aspect-video bg-surface-container-lowest flex flex-col justify-between p-3">
-<div class="flex justify-between items-center">
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
-<span class="px-2.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm">AO VIVO</span>
-<button class="p-2 rounded-full bg-surface/60 text-on-surface" onclick="openFullscreen('view-player-live')"><span class="material-symbols-outlined">fullscreen</span></button>
+<div class="player-box">
+<div class="player-top">
+<button class="back-circle-btn" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span></button>
+<span class="badge-live">AO VIVO</span>
+<button class="back-circle-btn" onclick="openFullscreen('view-player-live')"><span class="material-symbols-outlined">fullscreen</span></button>
 </div>
-<div class="flex justify-center">
-<button class="w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled text-3xl">pause</span></button>
+<div class="player-controls">
+<button class="play-circle-btn" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled" style="font-size: 30px;">pause</span></button>
 </div>
-<div class="w-full h-1 bg-primary-container rounded-full"></div>
+<div style="width: 100%; height: 4px; background-color: var(--primary); border-radius: 9999px;"></div>
 </div>
-<div class="p-4 space-y-4">
+<div class="detail-body">
 <div>
-<h1 class="font-headline-md text-headline-md text-on-surface" id="player-live-channel">TIKA Sports 1 HD</h1>
-<p class="font-body-md text-body-md text-on-surface-variant" id="player-live-program">Final da Copa: Brasil x Argentina</p>
+<h1 class="headline-md" id="player-live-channel">TIKA Sports 1 HD</h1>
+<p class="body-md text-secondary-color" id="player-live-program">Final da Copa: Brasil x Argentina</p>
 </div>
 <div>
-<div class="flex items-center justify-between mb-2">
-<h2 class="font-headline-sm text-headline-sm text-on-surface">Grade de Programação (EPG)</h2>
-<div class="flex gap-1 bg-surface-container-high p-0.5 rounded-full">
-<button class="px-3 py-1 rounded-full bg-on-surface text-surface font-label-sm text-label-sm" onclick="filterChip(this)">Hoje</button>
-<button class="px-3 py-1 rounded-full text-on-surface font-label-sm text-label-sm" onclick="filterChip(this)">Amanhã</button>
+<div class="shelf-header">
+<h2 class="headline-sm">Grade de Programação (EPG)</h2>
+<div class="epg-toggle">
+<button class="epg-btn active" onclick="filterEpg(this)">Hoje</button>
+<button class="epg-btn" onclick="filterEpg(this)">Amanhã</button>
 </div>
 </div>
-<div class="space-y-2">
-<div class="bg-surface-container p-3 rounded-xl border-l-4 border-primary-container">
-<span class="font-label-sm text-label-sm text-primary-container">PASSANDO AGORA • 21:00</span>
-<p class="font-label-lg text-label-lg text-on-surface">Final da Copa: Brasil x Argentina</p>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<div class="epg-item now">
+<span class="label-sm text-primary-color">PASSANDO AGORA • 21:00</span>
+<p class="label-lg">Final da Copa: Brasil x Argentina</p>
 </div>
-<div class="bg-surface-container p-3 rounded-xl">
-<span class="font-label-sm text-label-sm text-on-surface-variant">23:15</span>
-<p class="font-label-lg text-label-lg text-on-surface">Mesa Redonda Pós-Jogo</p>
+<div class="epg-item">
+<span class="label-sm text-secondary-color">23:15</span>
+<p class="label-lg">Mesa Redonda Pós-Jogo</p>
 </div>
 </div>
 </div>
 </div>
 </section>
-<!-- 13. PLAYER: FULLSCREEN OVERLAY (view-player-fullscreen) -->
-<section class="fixed inset-0 bg-surface-container-lowest z-50 hidden flex flex-col justify-between p-6" id="view-player-fullscreen">
-<div class="flex justify-between items-center">
-<span class="font-label-lg text-label-lg text-on-surface">Modo Tela Cheia</span>
-<button class="p-2 rounded-full bg-surface-container-high text-on-surface active:scale-95" onclick="exitFullscreen()">
+<!-- 13. FULLSCREEN OVERLAY -->
+<section class="fullscreen-overlay hidden" id="view-player-fullscreen">
+<div class="player-top">
+<span class="label-lg">Modo Tela Cheia</span>
+<button class="back-circle-btn" onclick="exitFullscreen()">
 <span class="material-symbols-outlined">fullscreen_exit</span>
 </button>
 </div>
-<div class="flex items-center justify-center gap-10">
-<button class="p-3 text-on-surface active:scale-90" onclick="showToast('-10s')"><span class="material-symbols-outlined text-4xl">replay_10</span></button>
-<button class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-90" onclick="togglePlayIcon(this)"><span class="material-symbols-outlined icon-filled text-4xl">pause</span></button>
-<button class="p-3 text-on-surface active:scale-90" onclick="showToast('+10s')"><span class="material-symbols-outlined text-4xl">forward_10</span></button>
+<div class="player-controls" style="gap: 40px;">
+<button onclick="showToast('-10s')"><span class="material-symbols-outlined" style="font-size: 36px;">replay_10</span></button>
+<button class="play-circle-btn" onclick="togglePlayIcon(this)" style="width: 64px; height: 64px;"><span class="material-symbols-outlined icon-filled" style="font-size: 36px;">pause</span></button>
+<button onclick="showToast('+10s')"><span class="material-symbols-outlined" style="font-size: 36px;">forward_10</span></button>
 </div>
-<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
-<div class="w-1/2 h-full bg-primary-container"></div>
-</div>
+<div class="player-progress-bar"><div class="progress-fill" style="width: 50%;"></div></div>
 </section>
 </main>
 <!-- FIXED BOTTOM NAVIGATION BAR -->
-<nav class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-low/95 backdrop-blur-md flex justify-around items-center py-2 px-1" id="bottom-nav">
-<button class="nav-tab flex flex-col items-center gap-0.5 py-1 px-3 text-primary-container font-bold" data-target="view-home" onclick="navigateTo('view-home')">
+<nav class="bottom-nav" id="bottom-nav">
+<button class="nav-tab active" data-target="view-home" onclick="navigateTo('view-home')">
 <span class="material-symbols-outlined icon-filled">home</span>
-<span class="font-label-sm text-label-sm">Início</span>
+<span class="label-sm">Início</span>
 </button>
-<button class="nav-tab flex flex-col items-center gap-0.5 py-1 px-3 text-on-surface-variant" data-target="view-live" onclick="navigateTo('view-live')">
+<button class="nav-tab" data-target="view-live" onclick="navigateTo('view-live')">
 <span class="material-symbols-outlined">live_tv</span>
-<span class="font-label-sm text-label-sm">Canais</span>
+<span class="label-sm">Canais</span>
 </button>
-<button class="nav-tab flex flex-col items-center gap-0.5 py-1 px-3 text-on-surface-variant" data-target="view-movies" onclick="navigateTo('view-movies')">
+<button class="nav-tab" data-target="view-movies" onclick="navigateTo('view-movies')">
 <span class="material-symbols-outlined">movie</span>
-<span class="font-label-sm text-label-sm">Filmes</span>
+<span class="label-sm">Filmes</span>
 </button>
-<button class="nav-tab flex flex-col items-center gap-0.5 py-1 px-3 text-on-surface-variant" data-target="view-series" onclick="navigateTo('view-series')">
+<button class="nav-tab" data-target="view-series" onclick="navigateTo('view-series')">
 <span class="material-symbols-outlined">tv</span>
-<span class="font-label-sm text-label-sm">Séries</span>
+<span class="label-sm">Séries</span>
 </button>
-<button class="nav-tab flex flex-col items-center gap-0.5 py-1 px-3 text-on-surface-variant" data-target="view-mylist" onclick="navigateTo('view-mylist')">
+<button class="nav-tab" data-target="view-mylist" onclick="navigateTo('view-mylist')">
 <span class="material-symbols-outlined">bookmark</span>
-<span class="font-label-sm text-label-sm">Minha lista</span>
+<span class="label-sm">Minha lista</span>
 </button>
 </nav>
-<!-- TOAST NOTIFICATION -->
-<div class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-surface-container-highest text-on-surface px-4 py-2 rounded-full font-label-md text-label-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50" id="toast"></div>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
 <script>
     const mainViews = ['view-home', 'view-live', 'view-movies', 'view-series', 'view-mylist'];
     let viewHistory = ['view-home'];
@@ -801,9 +1673,7 @@
       if (isMain) {
         document.querySelectorAll('.nav-tab').forEach(tab => {
           const active = tab.dataset.target === viewId;
-          tab.classList.toggle('text-primary-container', active);
-          tab.classList.toggle('font-bold', active);
-          tab.classList.toggle('text-on-surface-variant', !active);
+          tab.classList.toggle('active', active);
           const icon = tab.querySelector('.material-symbols-outlined');
           if (icon) icon.classList.toggle('icon-filled', active);
         });
@@ -817,8 +1687,7 @@
     function goBack() {
       if (viewHistory.length > 1) {
         viewHistory.pop();
-        const prev = viewHistory[viewHistory.length - 1];
-        navigateTo(prev, false);
+        navigateTo(viewHistory[viewHistory.length - 1], false);
       } else {
         navigateTo('view-home', false);
       }
@@ -826,19 +1695,17 @@
 
     function openDrawer() {
       document.getElementById('drawer-backdrop').classList.remove('hidden');
-      document.getElementById('drawer-menu').classList.remove('-translate-x-full');
+      document.getElementById('drawer-menu').classList.add('open');
     }
 
     function closeDrawer() {
       document.getElementById('drawer-backdrop').classList.add('hidden');
-      document.getElementById('drawer-menu').classList.add('-translate-x-full');
+      document.getElementById('drawer-menu').classList.remove('open');
     }
 
     function toggleAccordion(contentId, iconId) {
-      const content = document.getElementById(contentId);
-      const icon = document.getElementById(iconId);
-      content.classList.toggle('hidden');
-      icon.classList.toggle('rotate-180');
+      document.getElementById(contentId).classList.toggle('hidden');
+      document.getElementById(iconId).classList.toggle('rotate-180');
     }
 
     function openMovieDetail(title, meta, synopsis) {
@@ -887,45 +1754,45 @@
     }
 
     function filterChip(btn) {
-      const parent = btn.parentElement;
-      parent.querySelectorAll('button').forEach(b => {
-        b.classList.remove('bg-on-surface', 'text-surface');
-        b.classList.add('bg-surface-container-high', 'text-on-surface');
-      });
-      btn.classList.remove('bg-surface-container-high', 'text-on-surface');
-      btn.classList.add('bg-on-surface', 'text-surface');
+      btn.parentElement.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function filterEpg(btn) {
+      btn.parentElement.querySelectorAll('.epg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     }
 
     function toggleMyList(title, type) {
       const exists = myList.find(i => i.title === title);
       if (!exists) {
         myList.push({ title, type });
-        showToast(`"${title}" adicionado à Minha Lista`);
+        showToast('"' + title + '" adicionado à Minha Lista');
       } else {
-        showToast(`"${title}" já está na Minha Lista`);
+        showToast('"' + title + '" já está na Minha Lista');
       }
     }
 
     function removeFromMyList(title) {
       myList = myList.filter(i => i.title !== title);
       renderMyList();
-      showToast(`"${title}" removido`);
+      showToast('"' + title + '" removido');
     }
 
     function renderMyList() {
       const grid = document.getElementById('mylist-grid');
       if (myList.length === 0) {
-        grid.innerHTML = '<p class="col-span-2 text-center text-on-surface-variant py-8">Sua lista está vazia.</p>';
+        grid.innerHTML = '<p style="grid-column: span 2; text-align: center; color: var(--text-secondary); padding: 32px 0;">Sua lista está vazia.</p>';
         return;
       }
       grid.innerHTML = myList.map(item => `
-        <div class="relative bg-surface-container rounded-xl p-3 flex flex-col justify-between h-36">
-          <button onclick="removeFromMyList('${item.title}')" class="self-end w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface">
-            <span class="material-symbols-outlined text-base">close</span>
+        <div class="mylist-card">
+          <button onclick="removeFromMyList('${item.title}')" class="remove-btn">
+            <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
           </button>
-          <div onclick="${item.type === 'Canal' ? `openLivePlayer('${item.title}', 'Ao Vivo')` : item.type === 'Série' ? `openSeriesDetail('${item.title}', '2025 • Série', 'Série salva.')` : `openMovieDetail('${item.title}', '2025 • Filme', 'Filme salvo.')`}" class="cursor-pointer">
-            <span class="font-label-sm text-label-sm text-secondary">${item.type}</span>
-            <p class="font-label-lg text-label-lg text-on-surface truncate">${item.title}</p>
+          <div onclick="${item.type === 'Canal' ? `openLivePlayer('${item.title}', 'Ao Vivo')` : item.type === 'Série' ? `openSeriesDetail('${item.title}', '2025 • Série', 'Série salva.')` : `openMovieDetail('${item.title}', '2025 • Filme', 'Filme salvo.')`}" style="cursor: pointer;">
+            <span class="label-sm text-gold">${item.type}</span>
+            <p class="label-lg truncate">${item.title}</p>
           </div>
         </div>
       `).join('');
@@ -936,9 +1803,9 @@
       const results = catalog.filter(item => item.title.toLowerCase().includes(q));
       const container = document.getElementById('search-results');
       container.innerHTML = results.map(item => `
-        <div onclick="${item.type === 'Canal' ? `openLivePlayer('${item.title}', 'Ao Vivo')` : item.type === 'Série' ? `openSeriesDetail('${item.title}', '2025 • Série', 'Resultado da busca.')` : `openMovieDetail('${item.title}', '2025 • Filme', 'Resultado da busca.')`}" class="bg-surface-container rounded-xl p-3 h-32 flex flex-col justify-end cursor-pointer active:scale-95">
-          <span class="font-label-sm text-label-sm text-secondary">${item.type}</span>
-          <p class="font-label-lg text-label-lg text-on-surface truncate">${item.title}</p>
+        <div onclick="${item.type === 'Canal' ? `openLivePlayer('${item.title}', 'Ao Vivo')` : item.type === 'Série' ? `openSeriesDetail('${item.title}', '2025 • Série', 'Resultado da busca.')` : `openMovieDetail('${item.title}', '2025 • Filme', 'Resultado da busca.')`}" class="channel-card" style="height: 128px; display: flex; flex-direction: column; justify-content: flex-end;">
+          <span class="label-sm text-gold">${item.type}</span>
+          <p class="label-lg truncate">${item.title}</p>
         </div>
       `).join('');
     }
@@ -946,8 +1813,8 @@
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
-      toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
   </script>
 </body></html>
