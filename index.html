@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script type="module" src="./app.js"></script>
@@ -88,7 +87,7 @@
     </div>
   </div>
 
-<!-- Player Modal em Tela Cheia -->
+  <!-- Player Modal em Tela Cheia -->
   <div class="player-modal hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
     <div class="player-topbar">
       <div class="player-info">
@@ -103,7 +102,6 @@
       </div>
 
       <div class="player-actions">
-        <!-- Seletor manual de fontes -->
         <div class="dropdown" id="sourceSelectorDropdown">
           <button type="button" class="btn-dropdown" id="btnSources">Fontes ▾</button>
           <div class="dropdown-menu hidden" id="sourcesMenu"></div>
@@ -126,27 +124,8 @@
         <div class="spinner"></div>
         <p id="loaderMessage">Conectando ao sinal...</p>
       </div>
-      <!-- Toast flutuante de notificação de failover -->
       <div class="player-toast hidden" id="playerToast"></div>
     </div>
   </div>
-
-      <div id="episodesBar" class="episodes-bar hidden">
-        <select id="seasonSelect"></select>
-        <select id="episodeSelect"></select>
-        <button id="btnNextEpisode" type="button" class="ghost-btn">Próximo episódio</button>
-      </div>
-
-      <div class="video-wrapper">
-        <video id="videoElement" controls playsinline preload="metadata"></video>
-        <div id="playerLoader" class="player-loader hidden">
-          <span class="spinner"></span>
-          <span id="loaderMessage">A ligar...</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="playerToast" class="toast hidden"></div>
 </body>
 </html>
