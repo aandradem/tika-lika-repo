@@ -866,7 +866,7 @@ function playSourceOnList(fontes, index, autoFailover, resumeKey = '') {
   state.currentSourceIndex = index;
   const prefixo = state.currentItem?.tipo === 'canal' ? 'Ao vivo' : state.currentItem?.tipo === 'serie' ? 'Série' : 'Filme';
   if (els.playerSourceBadge) els.playerSourceBadge.textContent = `${prefixo} • ${fonte.nome || 'Principal'}`;
-  if (els.loaderMessage) els.loaderMessage.textContent = 'A ligar...';
+  if (els.loaderMessage) els.loaderMessage.textContent = 'Conectando ao sinal...';
   els.playerLoader?.classList.remove('hidden');
   renderSourcesMenuForList(state.currentSourcesList);
   destroyHls();
@@ -891,6 +891,7 @@ function playSourceOnList(fontes, index, autoFailover, resumeKey = '') {
 
   const handleError = () => {
     if (autoFailover && index + 1 < state.currentSourcesList.length) {
+      showToast(`Falha na fonte ${index + 1}, alternando...`);
       playSourceOnList(state.currentSourcesList, index + 1, true, resumeKey);
     } else {
       els.playerLoader?.classList.remove('hidden');
@@ -1057,6 +1058,7 @@ function bindEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (state.currentItem) { closePlayer(); return; }
       setSidebarOpen(false);
       closeDetail();
       els.sourcesMenu?.classList.add('hidden');
