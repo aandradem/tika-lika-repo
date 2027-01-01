@@ -88,28 +88,48 @@
     </div>
   </div>
 
-  <!-- Modal do Player -->
-  <div id="playerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
-    <div class="modal-card player-card">
-      <div class="player-top">
-        <div>
-          <h2 id="playerTitle"></h2>
+<!-- Player Modal em Tela Cheia -->
+  <div class="player-modal hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-topbar">
+      <div class="player-info">
+        <button type="button" class="btn-back" id="btnClosePlayer" title="Voltar">‹ Voltar</button>
+        <div class="player-title-box">
+          <h3 id="playerTitle">Nome do Canal</h3>
           <div class="player-subrow">
-            <span id="playerSourceBadge" class="badge-pill"></span>
+            <span class="source-status-badge" id="playerSourceBadge">Fonte 1 (Principal)</span>
             <span id="playerEpgInfo" class="epg-inline hidden"></span>
           </div>
         </div>
-        <div class="player-top-actions">
-          <div class="sources-wrap">
-            <button id="btnSources" type="button" class="ghost-btn">Fontes</button>
-            <div id="sourcesMenu" class="sources-menu hidden"></div>
-          </div>
-          <button id="btnFavModal" type="button" class="icon-btn" aria-label="Favoritar">★</button>
-          <button id="btnPip" type="button" class="icon-btn" aria-label="Picture in Picture">PiP</button>
-          <button id="btnFullscreen" type="button" class="icon-btn" aria-label="Tela cheia">⛶</button>
-          <button id="btnClosePlayer" type="button" class="modal-close" aria-label="Fechar player">✕</button>
-        </div>
       </div>
+
+      <div class="player-actions">
+        <!-- Seletor manual de fontes -->
+        <div class="dropdown" id="sourceSelectorDropdown">
+          <button type="button" class="btn-dropdown" id="btnSources">Fontes ▾</button>
+          <div class="dropdown-menu hidden" id="sourcesMenu"></div>
+        </div>
+        <button type="button" class="btn-icon" id="btnFavModal" title="Favoritar">★</button>
+        <button type="button" class="btn-icon" id="btnPip" title="Picture in Picture">🗗</button>
+        <button type="button" class="btn-icon" id="btnFullscreen" title="Tela Cheia">⛶</button>
+      </div>
+    </div>
+
+    <div id="episodesBar" class="episodes-bar hidden">
+      <select id="seasonSelect"></select>
+      <select id="episodeSelect"></select>
+      <button type="button" class="btn-dropdown" id="btnNextEpisode">Próximo episódio</button>
+    </div>
+
+    <div class="video-wrapper">
+      <video id="videoElement" playsinline controls preload="metadata"></video>
+      <div class="player-loader hidden" id="playerLoader">
+        <div class="spinner"></div>
+        <p id="loaderMessage">Conectando ao sinal...</p>
+      </div>
+      <!-- Toast flutuante de notificação de failover -->
+      <div class="player-toast hidden" id="playerToast"></div>
+    </div>
+  </div>
 
       <div id="episodesBar" class="episodes-bar hidden">
         <select id="seasonSelect"></select>
